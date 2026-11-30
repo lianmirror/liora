@@ -3396,7 +3396,15 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
           event.preventDefault();
 
-          await saveChat();
+          const saveButton = document.getElementById("chatSaveButton");
+          if (saveButton.disabled) return;
+
+          saveButton.disabled = true;
+          try {
+            await saveChat();
+          } finally {
+            saveButton.disabled = false;
+          }
         }
       );
 
