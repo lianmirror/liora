@@ -192,23 +192,13 @@
   .landing-link { display: inline-block; padding: .65rem 0; color: var(--wine); font-weight: 750; text-underline-offset: .25em; }
   .landing-preview { margin: 1.2rem 0 0; max-width: 370px; }
   .landing-preview figcaption, .landing-install { margin-bottom: .65rem; color: var(--muted); font-size: .82rem; }
-  .landing-tabs { display: flex; flex-wrap: wrap; gap: .25rem; padding-inline: .4rem; }
-  .landing-tabs span { padding: .4rem .65rem .55rem; border-radius: .65rem .65rem 0 0; background: var(--wine-soft); color: var(--wine-dark); font-size: .78rem; }
-  .landing-tabs span:first-child { background: #e2f1e8; color: #2d6454; }
-  .landing-tabs span:last-child { background: #ede3f5; color: #674683; }
-  .landing-card {
-    position: relative;
-    display: grid;
-    gap: .55rem;
-    margin-top: -.18rem;
-    padding: .9rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: .85rem;
-    background: var(--card);
-    box-shadow: var(--shadow);
-    font-size: .85rem;
-  }
-  .landing-card strong { font: 1.45rem Georgia, serif; }
+  #organizerDemo.projects { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #organizerDemo .agenda-register { display: flex; overflow-x: auto; padding: 4px 4px 7px; }
+  #organizerDemo .agenda-tab { flex: 0 0 auto; margin: 0; border-radius: 12px 12px 5px 5px; }
+  #organizerDemo .chat { grid-template-columns: auto minmax(0, 1fr); }
+  #organizerDemo .chat-actions { grid-column: 2; }
+  #organizerDemo button:disabled { cursor: default; }
+  .landing-preview { max-width: 100%; }
   #organizerLogin { scroll-margin-top: 1rem; }
   .login-page:has(#resetPasswordBox:not(.hidden)) .organizer-landing,
   .login-page:has(#activateAccountBox:not(.hidden)) .organizer-landing { display: none; }
@@ -1488,8 +1478,7 @@
       <a class="landing-link" href="#organizerLogin">Zur Anmeldung <span aria-hidden="true">↓</span></a>
       <figure class="landing-preview">
         <figcaption>So kann deine Kartei aussehen</figcaption>
-        <div class="landing-tabs" aria-hidden="true"><span>Reisen</span><span>Content</span><span>Inspiration</span></div>
-        <div class="landing-card"><strong>Reisen</strong><span>☆ Mit dem Van nach Pisa</span><span>☆ Lieblingsorte in der Toskana</span></div>
+        <div id="organizerDemo" class="projects"></div>
       </figure>
       <p class="landing-install">Auf dem Handy und Desktop als App installierbar.</p>
     </div>
@@ -2062,10 +2051,6 @@
       return '<span aria-hidden="true" class="organizer-sticker" data-sticker="' + sticker + '" title="' + label + '">' + image + '</span>';
     }
 
-    function organizerSticker(projectId) {
-      return organizerStickerMarkup(readOrganizerSticker(projectId));
-    }
-
     function showOrganizerStickers(projectId) {
       const color = readAgendaColor(projectId);
       document.getElementById("organizerColorChoices").innerHTML = Object.entries(agendaColors).map(([value, [label, ink]]) =>
@@ -2615,19 +2600,44 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
     }
 
-    function render() {
+    const organizerDemoProjects = [
+      { id: 1, name: "Reisen", organizer_sticker: "travel", color: "mint", chats: [
+        { id: 1, title: "Campingplätze in der Toskana", category: "Italien", favorite: true },
+        { id: 2, title: "Route für den Roadtrip", category: "Reiseplanung" }
+      ] },
+      { id: 2, name: "Content", organizer_sticker: "video", color: "lavender", chats: [
+        { id: 3, title: "Ideen für mein nächstes Reel", category: "Video", favorite: true },
+        { id: 4, title: "Fotos fürs Moodboard", category: "Bildideen" }
+      ] },
+      { id: 3, name: "Inspiration", organizer_sticker: "idea", color: "gold", chats: [
+        { id: 5, title: "Schriften für mein Branding", category: "Design" },
+        { id: 6, title: "Farbpaletten fürs nächste Projekt", category: "Moodboard" }
+      ] },
+      { id: 4, name: "Alltag", organizer_sticker: "notes", color: "rose", chats: [
+        { id: 7, title: "Rezepte für die Woche", category: "Kochen", favorite: true },
+        { id: 8, title: "Ausflüge fürs Wochenende", category: "Freizeit" }
+      ] }
+    ];
+    let activeDemoProject = "1";
+
+    function render(preview = false) {
+      const demo = preview === true;
 
       const container =
-        document.getElementById("projects");
+        document.getElementById(demo ? "organizerDemo" : "projects");
+      const visibleProjects = demo ? organizerDemoProjects : projects;
+      const selectedProject = demo ? activeDemoProject : activeAgendaProject;
+      const colorFor = project => demo ? project.color : readAgendaColor(project.id);
+      const stickerFor = project => demo ? project.organizer_sticker : readOrganizerSticker(project.id);
 
-      const search =
+      const search = demo ? "" :
         document.getElementById("search")
           .value
           .trim()
           .toLowerCase();
 
 
-      if (!projects.length) {
+      if (!visibleProjects.length) {
 
         container.innerHTML = `
           <div class="empty">
@@ -2643,16 +2653,15 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
-      if (!projects.some(project => String(project.id) === activeAgendaProject)) {
-        activeAgendaProject = null;
-      }
+      const activeProject = visibleProjects.some(project => String(project.id) === selectedProject) ? selectedProject : null;
+      if (!demo) activeAgendaProject = activeProject;
 
       let html = "";
 
-      const resume = readResumeData(currentUser?.id);
-      projects.forEach(project => {
-        if (!search && activeAgendaProject !== null &&
-            String(project.id) !== activeAgendaProject) {
+      const resume = demo ? { pins: {}, notes: {} } : readResumeData(currentUser?.id);
+      visibleProjects.forEach(project => {
+        if (!search && activeProject !== null &&
+            String(project.id) !== activeProject) {
           return;
         }
 
@@ -2815,12 +2824,12 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
         html += `
 
-          <article class="project" data-organizer-project="${project.id}" style="--agenda-ink: ${agendaColors[readAgendaColor(project.id)][1]}; --agenda-tint: ${agendaColors[readAgendaColor(project.id)][2]}">
+          <article class="project" data-organizer-project="${project.id}" style="--agenda-ink: ${agendaColors[colorFor(project)][1]}; --agenda-tint: ${agendaColors[colorFor(project)][2]}">
 
             <div class="project-header">
 
               <div class="project-title">
-                ${organizerSticker(project.id)}
+                ${organizerStickerMarkup(stickerFor(project))}
 
                 <h3>
                   ${escapeHtml(project.name)}
@@ -2896,15 +2905,21 @@ supabaseClient.auth.onAuthStateChange((event) => {
         <div class="agenda-content">${html}</div>
       `;
 
+      if (demo) {
+        container.querySelectorAll(".agenda-content button").forEach(button => {
+          button.removeAttribute("onclick");
+          button.disabled = true;
+        });
+      }
       const register = container.querySelector(".agenda-register");
       const tabs = [
-        { id: null, label: "Alle Bereiche", color: "bordeaux" },
-        ...projects.map(project => ({
+        ...(demo ? [] : [{ id: null, label: "Alle Bereiche", color: "bordeaux" }]),
+        ...visibleProjects.map(project => ({
           id: String(project.id),
           label: project.name,
-          sticker: readOrganizerSticker(project.id),
+          sticker: stickerFor(project),
           count: (project.chats || []).length,
-          color: readAgendaColor(project.id)
+          color: colorFor(project)
         }))
       ];
 
@@ -2915,7 +2930,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
         const [, ink, tint] = agendaColors[color];
         tab.style.setProperty("--agenda-ink", ink);
         tab.style.setProperty("--agenda-tint", tint);
-        tab.setAttribute("aria-pressed", String(id === activeAgendaProject));
+        tab.setAttribute("aria-pressed", String(id === activeProject));
 
         const title = document.createElement("span");
         title.className = "agenda-tab-title";
@@ -2932,17 +2947,18 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
         tab.addEventListener("click", () => {
           const now = performance.now();
-          if (lastAgendaTap?.id === id && now - lastAgendaTap.time <= 450) {
+          if (!demo && lastAgendaTap?.id === id && now - lastAgendaTap.time <= 450) {
             lastAgendaTap = null;
             showOrganizerNotice("🐱 Die Kartei-Katze hat nachgezählt. Sie verlangt jetzt eine Snackpause.");
             return;
           }
-          lastAgendaTap = { id, time: now };
+          if (!demo) lastAgendaTap = { id, time: now };
 
           const index = Array.from(register.children).indexOf(tab);
           const scrollLeft = register.scrollLeft;
-          activeAgendaProject = id;
-          render();
+          if (demo) activeDemoProject = id;
+          else activeAgendaProject = id;
+          render(demo);
           const updatedRegister = container.querySelector(".agenda-register");
           if (updatedRegister) {
             updatedRegister.scrollLeft = scrollLeft;
@@ -3714,6 +3730,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
        START
     ========================= */
 
+    render(true);
     checkSession();
 
   </script>
