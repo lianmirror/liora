@@ -192,13 +192,15 @@
   .landing-link { display: inline-block; padding: .65rem 0; color: var(--wine); font-weight: 750; text-underline-offset: .25em; }
   .landing-preview { margin: 1.2rem 0 0; max-width: 370px; }
   .landing-preview figcaption, .landing-install { margin-bottom: .65rem; color: var(--muted); font-size: .82rem; }
-  #organizerDemo.projects { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  #organizerDemo .agenda-register { display: flex; overflow-x: auto; padding: 4px 4px 7px; }
-  #organizerDemo .agenda-tab { flex: 0 0 auto; margin: 0; border-radius: 12px 12px 5px 5px; }
-  #organizerDemo .chat { grid-template-columns: auto minmax(0, 1fr); }
-  #organizerDemo .chat-actions { grid-column: 2; }
-  #organizerDemo button:disabled { cursor: default; }
+  .organizer-landing #organizerDemo.projects { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .organizer-landing #organizerDemo .agenda-register { display: flex; overflow-x: auto; padding: 4px 4px 7px; }
+  .organizer-landing #organizerDemo .agenda-tab { flex: 0 0 auto; margin: 0; border-radius: 12px 12px 5px 5px; }
+  .organizer-landing #organizerDemo .chat { grid-template-columns: auto minmax(0, 1fr); }
+  .organizer-landing #organizerDemo .chat-actions { grid-column: 2; }
+  .organizer-landing #organizerDemo button:disabled { cursor: default; }
   .landing-preview { max-width: 100%; }
+  .app.organizer-embedded-preview { width: calc(100% - 24px); padding: 12px 0 24px; }
+  body:has(.organizer-embedded-preview) { background: transparent; }
   #organizerLogin { scroll-margin-top: 1rem; }
   .login-page:has(#resetPasswordBox:not(.hidden)) .organizer-landing,
   .login-page:has(#activateAccountBox:not(.hidden)) .organizer-landing { display: none; }
@@ -3788,11 +3790,20 @@ supabaseClient.auth.onAuthStateChange((event) => {
       if (!organizerAccountMenu.contains(event.target)) organizerAccountMenu.open = false;
     });
 
-    if (new URLSearchParams(location.search).get("vorschau") === "1") {
+    const organizerPreviewMode = new URLSearchParams(location.search).get("vorschau");
+    if (organizerPreviewMode === "kartei") {
+      const preview = document.createElement("main");
+      preview.className = "app organizer-embedded-preview";
+      preview.setAttribute("aria-label", "Organizer-Beispielkartei");
+      preview.append(document.getElementById("organizerDemo"));
+      document.getElementById("loginPage").classList.add("hidden");
+      document.body.prepend(preview);
+      render(true);
+    } else if (organizerPreviewMode === "1") {
       document.querySelector(".organizer-landing").classList.remove("hidden");
       render(true);
     }
-    checkSession();
+    if (organizerPreviewMode !== "kartei") checkSession();
 
   </script>
 
