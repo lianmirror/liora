@@ -3017,19 +3017,27 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       } else {
 
-        const result =
-          await supabaseClient
-            .from("Projects")
-            .update({
-              name: name,
-              organizer_sticker: sticker
-            })
-            .eq(
-              "id",
-              Number(editId)
-            );
+        const project = projects.find(item => String(item.id) === editId);
+        if (!project) {
+          alert("Der Bereich ist nicht mehr verfügbar. Bitte lade den Organizer neu.");
+          return;
+        }
 
-        error = result.error;
+        const changes = {};
+        if (name !== project.name) changes.name = name;
+        if (sticker !== readOrganizerSticker(editId)) changes.organizer_sticker = sticker;
+
+        // Symbolfarben werden lokal gespeichert und brauchen kein Supabase-Update.
+        if (Object.keys(changes).length) {
+          const result = await supabaseClient
+            .from("Projects")
+            .update(changes)
+            .eq("id", editId)
+            .select("id")
+            .single();
+
+          error = result.error;
+        }
       }
 
 
@@ -3052,7 +3060,14 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
       closeDialog("projectDialog");
 
-      await loadData();
+      if (editId) {
+        const project = projects.find(item => String(item.id) === editId);
+        project.name = name;
+        project.organizer_sticker = sticker;
+        render();
+      } else {
+        await loadData();
+      }
       if (currentUser?.id === accountId) {
         showOrganizerSave(savedId);
       }
