@@ -623,7 +623,19 @@
   }
 
   .organizer-quick-guide dl { margin: 1rem 0; }
-  .organizer-quick-guide dt { font-weight: 700; }
+  .organizer-quick-guide dt { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+  .organizer-guide-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    border-radius: .6rem;
+    background: var(--wine-soft);
+    color: var(--wine);
+    vertical-align: middle;
+  }
+  .organizer-guide-contact .organizer-guide-icon { margin-inline-end: .35rem; }
   .organizer-quick-guide dd { margin: .25rem 0 .85rem; color: var(--muted); line-height: 1.55; }
   .organizer-quick-guide a { color: var(--wine-dark); overflow-wrap: anywhere; }
 
@@ -1781,16 +1793,16 @@
     <div class="modal organizer-quick-guide">
       <h2 id="organizerGuideTitle">Kurzanleitung</h2>
       <dl>
-        <dt>Bereiche anlegen</dt>
+        <dt><span class="organizer-guide-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></span>Bereiche anlegen</dt>
         <dd>Tippe oben auf „Bereich erstellen“, gib dem Bereich einen Namen und wähle ein Symbol und eine Farbe. Über den Stift auf der Karte kannst du sie später ändern.</dd>
-        <dt>Links speichern</dt>
+        <dt><span class="organizer-guide-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg></span>Links speichern</dt>
         <dd>Tippe auf „Link speichern“ oder direkt in einem Bereich auf „+ Link“. Füge die Webadresse ein und wähle den passenden Bereich. Unter „Mach ich später. Wirklich.“ kannst du Links erst mal sammeln.</dd>
-        <dt>Links wiederfinden</dt>
+        <dt><span class="organizer-guide-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 21l-4.5-4.5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></svg></span>Links wiederfinden</dt>
         <dd>Wechsle unter „Meine Bereiche“ zwischen den Reitern oder nutze „Links durchsuchen“. Mit dem Stern markierst du einen Favoriten. Über „…“ findest du weitere Optionen zum Link.</dd>
-        <dt>Weitere LIORA-Apps</dt>
+        <dt><span class="organizer-guide-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7"/></svg></span>Weitere LIORA-Apps</dt>
         <dd>StoryApp und Director &amp; Studio findest du unter „Weiteres“, unterhalb deiner Bereiche.</dd>
       </dl>
-      <p><strong>Fragen oder Feedback?</strong> Schreib an <a href="mailto:elynagoes@outlook.com">elynagoes@outlook.com</a>.</p>
+      <p class="organizer-guide-contact"><span class="organizer-guide-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></span> <strong>Fragen oder Feedback?</strong> Schreib an <a href="mailto:elynagoes@outlook.com">elynagoes@outlook.com</a>.</p>
       <form class="modal-actions" method="dialog">
         <button class="secondary">Schließen</button>
       </form>
