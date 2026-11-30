@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Liora Organizer</title>
+  <meta name="theme-color" content="#722f42">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./organizer-icon.svg" type="image/svg+xml">
 
   <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1187,6 +1190,31 @@
       font-size: 42px;
     }
   }
+
+  .organizer-icon { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -.2em; }
+  .organizer-icon-label, .organizer-apps .liora-tool-icon { display: inline-flex; align-items: center; gap: .45em; }
+  .organizer-apps .liora-tool-icon { justify-content: center; font-size: 1.45rem; background: #e8def7; color: #4e346a; }
+  .organizer-apps a:nth-child(2) .liora-tool-icon { background: #d8efe6; color: #255447; }
+  .organizer-apps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .organizer-stickers { margin: 1rem 0; border: 1px solid var(--line); border-radius: 14px; padding: .65rem; }
+  .organizer-sticker-choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .5rem; }
+  .organizer-sticker-choices label { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
+  .organizer-sticker-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .organizer-sticker-choices input:checked + .organizer-sticker { outline: 2px solid var(--wine); outline-offset: -2px; }
+  .organizer-sticker-choices input:focus-visible + .organizer-sticker { outline: 3px solid var(--wine); outline-offset: 2px; }
+  .organizer-sticker { width: 2.1rem; height: 2.1rem; flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 11px; background: #e8def7; color: #4e346a; font-size: 1.05rem; }
+  .organizer-sticker[data-sticker="idea"], .organizer-sticker[data-sticker="heart"] { background: #d8efe6; color: #255447; }
+  .organizer-sticker[data-sticker="video"] { background: #f1e1e4; color: #722f42; }
+  .organizer-install { margin-top: 1.25rem; padding: .8rem 1rem; border: 1px solid var(--line); background: var(--card); border-radius: 14px; }
+  .organizer-install summary { cursor: pointer; color: var(--wine); font-weight: 700; }
+  .organizer-install p { margin: .6rem 0; }
+  .organizer-install [hidden] { display: none; }
+  .organizer-save-status { position: fixed; z-index: 20; bottom: 1rem; right: 1rem; max-width: calc(100% - 2rem); margin: 0; background: #d8efe6; color: #255447; border-radius: 13px; box-shadow: 0 5px 18px #2b211f25; }
+  .organizer-save-status:not(:empty) { padding: .7rem 1rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .organizer-sticker.is-saved { animation: organizer-wiggle .35s ease-out; }
+    @keyframes organizer-wiggle { 35% { transform: rotate(-12deg) scale(1.13); } 70% { transform: rotate(7deg); } }
+  }
 </style>
 </head>
 
@@ -1424,67 +1452,31 @@
         class="primary"
         onclick="openNewChat()"
       >
-        + Link speichern
+        <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg> Link speichern
       </button>
 
       <button
         class="secondary"
         onclick="openNewProject()"
       >
-        + Bereich erstellen
+        <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Bereich erstellen
       </button>
 
     </div>
 
-    <!-- LIORA TOOLS -->
-<div class="liora-tools">
+    <nav class="liora-tools organizer-apps" aria-label="LIORA Apps">
+      <a class="liora-tool-card" href="https://nyraamanda.github.io/Liora-Story-App/">
+        <span class="liora-tool-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1zm-2 9h4"/></svg></span>
+        <div class="liora-tool-content"><h3>LIORA StoryApp</h3><p>Storys für Alltag und Community</p></div>
+        <span class="liora-tool-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="liora-tool-card" href="https://nyraamanda.github.io/Liora-Director-Studio/">
+        <span class="liora-tool-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/></svg></span>
+        <div class="liora-tool-content"><h3>LIORA Director &amp; Studio</h3><p>Content-Strategie und Gestaltung</p></div>
+        <span class="liora-tool-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
 
-  <a
-    class="liora-tool-card"
-    href="https://chatgpt.com/g/g-6a3c0b235b588191b9b64de2b693c3ea-liora-studio-2-0"
-    
-  >
-    <div class="liora-tool-icon">✦</div>
-    <div class="liora-tool-content">
-      <h3>Liora Studio</h3>
-      <p>Kreativität &amp; Gestaltung</p>
-    </div>
-    <span class="liora-tool-arrow">→</span>
-  </a>
-
-  <a
-    class="liora-tool-card"
-    href="https://chatgpt.com/g/g-6a3a3840d858819195e70ae7579e98ee-liora-director"
-    
-  >
-    <div class="liora-tool-icon">◇</div>
-    <div class="liora-tool-content">
-      <h3>Liora Director</h3>
-      <p>Strategie &amp; Planung</p>
-    </div>
-    <span class="liora-tool-arrow">→</span>
-  </a>
-
-  <a
-    class="liora-tool-card"
-    href="https://chatgpt.com/g/g-69fd9cf2d000819184114eb655a5fe7a-liora-video"
-    
-  >
-    <div class="liora-tool-icon">▶</div>
-    <div class="liora-tool-content">
-      <h3>Liora Video</h3>
-      <p>Video &amp; Content</p>
-    </div>
-    <span class="liora-tool-arrow">→</span>
-  </a>
-
-</div>
-
-    <p class="liora-mobile-hint">
-  <strong>Am Smartphone?</strong>
-  Liora Studio, Director und Video kannst du auch direkt in deiner ChatGPT-App öffnen.
-</p>
-    
     <div class="search-area">
 
       <input
@@ -1499,7 +1491,7 @@
 
 
     <div class="section-head">
-      <h2>Meine Bereiche</h2>
+      <h2 class="organizer-icon-label"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg> Meine Bereiche</h2>
     </div>
 
 
@@ -1511,6 +1503,13 @@
 
     </div>
 
+
+    <details class="organizer-install" id="organizerInstallHelp">
+      <summary class="organizer-icon-label"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg> Organizer als App installieren</summary>
+      <p>In Chrome oder Edge findest du die Installation in der Adressleiste oder im Browsermenü. In Safari auf dem Mac wählst du „Ablage → Zum Dock hinzufügen“.</p>
+      <button type="button" class="secondary" id="organizerInstallButton" hidden>App installieren</button>
+    </details>
+    <p class="organizer-save-status" id="organizerSaveStatus" role="status"></p>
 
     <p class="notice">
       Liora Organizer speichert deine selbst angelegten Bereiche
@@ -1547,6 +1546,12 @@
         autocomplete="off"
         required
       >
+
+      <fieldset class="organizer-stickers">
+        <legend>Sticker für diesen Bereich</legend>
+        <div id="organizerStickerChoices" class="organizer-sticker-choices"></div>
+        <small>Dein Sticker wird mit deinem Bereich gespeichert.</small>
+      </fieldset>
 
       <input
         type="hidden"
@@ -1742,6 +1747,66 @@
     let currentUser = null;
     let projects = [];
     let deleteTarget = null;
+
+    const organizerStickerOptions = {
+      folder: ["Ordner", "<svg class=\"organizer-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/></svg>"],
+      idea: ["Ideen", "💡"],
+      sparkle: ["Highlights", "✦"],
+      video: ["Videos", "🎬"],
+      notes: ["Notizen", "📓"],
+      heart: ["Lieblingslinks", "♥"]
+    };
+
+    function readOrganizerSticker(projectId) {
+      const sticker = projects.find(project => String(project.id) === String(projectId))?.organizer_sticker;
+      return Object.hasOwn(organizerStickerOptions, sticker) ? sticker : "folder";
+    }
+
+    function organizerStickerMarkup(sticker) {
+      const [label, image] = organizerStickerOptions[sticker];
+      return '<span aria-hidden="true" class="organizer-sticker" data-sticker="' + sticker + '" title="' + label + '">' + image + '</span>';
+    }
+
+    function organizerSticker(projectId) {
+      return organizerStickerMarkup(readOrganizerSticker(projectId));
+    }
+
+    function showOrganizerStickers(projectId) {
+      const current = readOrganizerSticker(projectId);
+      document.getElementById("organizerStickerChoices").innerHTML = Object.entries(organizerStickerOptions).map(([sticker, [label]]) =>
+        '<label><input type="radio" name="organizerSticker" aria-label="' + label + '" value="' + sticker + '"' + (current === sticker ? ' checked' : '') + '>' + organizerStickerMarkup(sticker) + '</label>'
+      ).join("");
+    }
+
+    let organizerSaveTimer;
+    function showOrganizerSave(projectId) {
+      const status = document.getElementById("organizerSaveStatus");
+      const area = document.querySelector('[data-organizer-project="' + Number(projectId) + '"] .organizer-sticker');
+      area?.classList.add("is-saved");
+      clearTimeout(organizerSaveTimer);
+      status.textContent = "✓ Bereich gespeichert";
+      organizerSaveTimer = setTimeout(() => { status.textContent = ""; }, 4000);
+    }
+
+    const installButton = document.getElementById("organizerInstallButton");
+    const installHelp = document.getElementById("organizerInstallHelp");
+    let organizerInstallPrompt;
+
+    if (window.matchMedia("(display-mode: standalone)").matches) installHelp.hidden = true;
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      organizerInstallPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      const prompt = organizerInstallPrompt;
+      if (!prompt) return;
+      organizerInstallPrompt = null;
+      installButton.hidden = true;
+      await prompt.prompt();
+    });
+    window.addEventListener("appinstalled", () => { installHelp.hidden = true; });
+
 
 
     /* =========================
@@ -2248,6 +2313,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
                 class="favorite ${chat.favorite ? "active" : ""}"
                 onclick="toggleFavorite(${chat.id})"
                 title="Favorit"
+                aria-label="Favorit"
+                aria-pressed="${Boolean(chat.favorite)}"
               >
                 ★
               </button>
@@ -2256,7 +2323,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
               <div class="chat-info">
 
                 <div class="chat-title">
-                  ${escapeHtml(chat.title)}
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg> ${escapeHtml(chat.title)}
                 </div>
 
                 <div class="meta">
@@ -2340,11 +2407,12 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
         html += `
 
-          <article class="project">
+          <article class="project" data-organizer-project="${project.id}">
 
             <div class="project-header">
 
               <div class="project-title">
+                ${organizerSticker(project.id)}
 
                 <h3>
                   ${escapeHtml(project.name)}
@@ -2363,15 +2431,16 @@ supabaseClient.auth.onAuthStateChange((event) => {
                   class="small-button"
                   onclick="openChatForProject(${project.id})"
                 >
-                  + Chat
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Link
                 </button>
 
                 <button
                   class="small-button"
                   onclick="editProject(${project.id})"
-                  title="Bereich umbenennen"
+                  title="Bereich bearbeiten"
+                  aria-label="Bereich bearbeiten"
                 >
-                  ✎
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L20 7l-4-4L4 15z"/></svg>
                 </button>
 
               </div>
@@ -2456,6 +2525,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
     function openNewProject() {
 
+      showOrganizerStickers();
+
       document.getElementById(
         "projectDialogTitle"
       ).textContent = "Bereich erstellen";
@@ -2495,7 +2566,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       document.getElementById(
         "projectDialogTitle"
-      ).textContent = "Bereich umbenennen";
+      ).textContent = "Bereich bearbeiten";
+
+      showOrganizerStickers(project.id);
 
       document.getElementById(
         "projectName"
@@ -2535,6 +2608,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
+      const accountId = currentUser.id;
+      const sticker = document.querySelector('input[name="organizerSticker"]:checked')?.value || "folder";
+      let savedId = editId;
       let error;
 
 
@@ -2545,9 +2621,13 @@ supabaseClient.auth.onAuthStateChange((event) => {
             .from("Projects")
             .insert({
               user_id: currentUser.id,
-              name: name
-            });
+              name: name,
+              organizer_sticker: sticker
+            })
+            .select("id")
+            .single();
 
+        savedId = result.data?.id;
         error = result.error;
 
       } else {
@@ -2556,7 +2636,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
           await supabaseClient
             .from("Projects")
             .update({
-              name: name
+              name: name,
+              organizer_sticker: sticker
             })
             .eq(
               "id",
@@ -2582,6 +2663,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
       closeDialog("projectDialog");
 
       await loadData();
+      if (currentUser?.id === accountId) {
+        showOrganizerSave(savedId);
+      }
     }
 
 
