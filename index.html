@@ -753,6 +753,8 @@
     text-align: center;
   }
 
+  .agenda-tab { touch-action: manipulation; }
+
   .agenda-tab:hover {
     border-color: #bcabc9;
   }
@@ -2050,11 +2052,15 @@
 
     let organizerSaveTimer;
     function showOrganizerSave(projectId) {
-      const status = document.getElementById("organizerSaveStatus");
       const area = document.querySelector('[data-organizer-project="' + Number(projectId) + '"] .organizer-sticker');
       area?.classList.add("is-saved");
+      showOrganizerNotice("✓ Bereich gespeichert");
+    }
+
+    function showOrganizerNotice(message) {
+      const status = document.getElementById("organizerSaveStatus");
       clearTimeout(organizerSaveTimer);
-      status.textContent = "✓ Bereich gespeichert";
+      status.textContent = message;
       organizerSaveTimer = setTimeout(() => { status.textContent = ""; }, 4000);
     }
 
@@ -2496,6 +2502,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
     ========================= */
 
     let activeAgendaProject = null;
+    let lastAgendaTap = null;
     const agendaColors = {
       bordeaux: ["Bordeaux", "#722f42", "#f1e1e4"],
       lavender: ["Flieder", "#674683", "#ede3f5"],
@@ -2877,6 +2884,14 @@ supabaseClient.auth.onAuthStateChange((event) => {
         }
 
         tab.addEventListener("click", () => {
+          const now = performance.now();
+          if (lastAgendaTap?.id === id && now - lastAgendaTap.time <= 450) {
+            lastAgendaTap = null;
+            showOrganizerNotice("🐱 Die Kartei-Katze hat nachgezählt. Sie verlangt jetzt eine Snackpause.");
+            return;
+          }
+          lastAgendaTap = { id, time: now };
+
           const index = Array.from(register.children).indexOf(tab);
           const scrollLeft = register.scrollLeft;
           activeAgendaProject = id;
