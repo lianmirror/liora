@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Liora Organizer</title>
+  <meta name="theme-color" content="#722f42">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./organizer-icon.svg" type="image/svg+xml">
 
   <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1424,67 +1427,31 @@
         class="primary"
         onclick="openNewChat()"
       >
-        + Link speichern
+        <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg> Link speichern
       </button>
 
       <button
         class="secondary"
         onclick="openNewProject()"
       >
-        + Bereich erstellen
+        <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Bereich erstellen
       </button>
 
     </div>
 
-    <!-- LIORA TOOLS -->
-<div class="liora-tools">
+    <nav class="liora-tools organizer-apps" aria-label="LIORA Apps">
+      <a class="liora-tool-card" href="https://nyraamanda.github.io/Liora-Story-App/">
+        <span class="liora-tool-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="m12 8 1 2 2 1-2 1-1 2-1-2-2-1 2-1zm-2 9h4"/></svg></span>
+        <div class="liora-tool-content"><h3>LIORA StoryApp</h3><p>Storys für Alltag und Community</p></div>
+        <span class="liora-tool-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="liora-tool-card" href="https://nyraamanda.github.io/Liora-Director-Studio/">
+        <span class="liora-tool-icon"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/></svg></span>
+        <div class="liora-tool-content"><h3>LIORA Director &amp; Studio</h3><p>Content-Strategie und Gestaltung</p></div>
+        <span class="liora-tool-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
 
-  <a
-    class="liora-tool-card"
-    href="https://chatgpt.com/g/g-6a3c0b235b588191b9b64de2b693c3ea-liora-studio-2-0"
-    
-  >
-    <div class="liora-tool-icon">✦</div>
-    <div class="liora-tool-content">
-      <h3>Liora Studio</h3>
-      <p>Kreativität &amp; Gestaltung</p>
-    </div>
-    <span class="liora-tool-arrow">→</span>
-  </a>
-
-  <a
-    class="liora-tool-card"
-    href="https://chatgpt.com/g/g-6a3a3840d858819195e70ae7579e98ee-liora-director"
-    
-  >
-    <div class="liora-tool-icon">◇</div>
-    <div class="liora-tool-content">
-      <h3>Liora Director</h3>
-      <p>Strategie &amp; Planung</p>
-    </div>
-    <span class="liora-tool-arrow">→</span>
-  </a>
-
-  <a
-    class="liora-tool-card"
-    href="https://chatgpt.com/g/g-69fd9cf2d000819184114eb655a5fe7a-liora-video"
-    
-  >
-    <div class="liora-tool-icon">▶</div>
-    <div class="liora-tool-content">
-      <h3>Liora Video</h3>
-      <p>Video &amp; Content</p>
-    </div>
-    <span class="liora-tool-arrow">→</span>
-  </a>
-
-</div>
-
-    <p class="liora-mobile-hint">
-  <strong>Am Smartphone?</strong>
-  Liora Studio, Director und Video kannst du auch direkt in deiner ChatGPT-App öffnen.
-</p>
-    
     <div class="search-area">
 
       <input
@@ -1499,7 +1466,7 @@
 
 
     <div class="section-head">
-      <h2>Meine Bereiche</h2>
+      <h2 class="organizer-icon-label"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg> Meine Bereiche</h2>
     </div>
 
 
@@ -1511,6 +1478,13 @@
 
     </div>
 
+
+    <details class="organizer-install" id="organizerInstallHelp">
+      <summary class="organizer-icon-label"><svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg> Organizer als App installieren</summary>
+      <p>In Chrome oder Edge findest du die Installation in der Adressleiste oder im Browsermenü. In Safari auf dem Mac wählst du „Ablage → Zum Dock hinzufügen“.</p>
+      <button type="button" class="secondary" id="organizerInstallButton" hidden>App installieren</button>
+    </details>
+    <p class="organizer-save-status" id="organizerSaveStatus" role="status"></p>
 
     <p class="notice">
       Liora Organizer speichert deine selbst angelegten Bereiche
@@ -1547,6 +1521,12 @@
         autocomplete="off"
         required
       >
+
+      <fieldset class="organizer-stickers">
+        <legend>Sticker für diesen Bereich</legend>
+        <div id="organizerStickerChoices" class="organizer-sticker-choices"></div>
+        <small>Deine Sticker-Auswahl wird in diesem Browser gespeichert.</small>
+      </fieldset>
 
       <input
         type="hidden"
@@ -2248,6 +2228,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
                 class="favorite ${chat.favorite ? "active" : ""}"
                 onclick="toggleFavorite(${chat.id})"
                 title="Favorit"
+                aria-label="Favorit"
+                aria-pressed="${Boolean(chat.favorite)}"
               >
                 ★
               </button>
@@ -2256,7 +2238,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
               <div class="chat-info">
 
                 <div class="chat-title">
-                  ${escapeHtml(chat.title)}
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg> ${escapeHtml(chat.title)}
                 </div>
 
                 <div class="meta">
@@ -2345,6 +2327,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
             <div class="project-header">
 
               <div class="project-title">
+                ${organizerSticker(project.id)}
 
                 <h3>
                   ${escapeHtml(project.name)}
@@ -2363,15 +2346,16 @@ supabaseClient.auth.onAuthStateChange((event) => {
                   class="small-button"
                   onclick="openChatForProject(${project.id})"
                 >
-                  + Chat
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Link
                 </button>
 
                 <button
                   class="small-button"
                   onclick="editProject(${project.id})"
-                  title="Bereich umbenennen"
+                  title="Bereich bearbeiten"
+                  aria-label="Bereich bearbeiten"
                 >
-                  ✎
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L20 7l-4-4L4 15z"/></svg>
                 </button>
 
               </div>
@@ -2456,6 +2440,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
     function openNewProject() {
 
+      showOrganizerStickers();
+
       document.getElementById(
         "projectDialogTitle"
       ).textContent = "Bereich erstellen";
@@ -2495,7 +2481,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       document.getElementById(
         "projectDialogTitle"
-      ).textContent = "Bereich umbenennen";
+      ).textContent = "Bereich bearbeiten";
+
+      showOrganizerStickers(project.id);
 
       document.getElementById(
         "projectName"
@@ -2535,6 +2523,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
+      const accountId = currentUser.id;
+      const sticker = document.querySelector('input[name="organizerSticker"]:checked')?.value || "folder";
+      let savedId = editId;
       let error;
 
 
@@ -2546,8 +2537,11 @@ supabaseClient.auth.onAuthStateChange((event) => {
             .insert({
               user_id: currentUser.id,
               name: name
-            });
+            })
+            .select("id")
+            .single();
 
+        savedId = result.data?.id;
         error = result.error;
 
       } else {
@@ -2579,9 +2573,13 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
+      const stickerSaved = storeOrganizerSticker(accountId, savedId, sticker);
       closeDialog("projectDialog");
 
       await loadData();
+      if (currentUser?.id === accountId) {
+        showOrganizerSave(savedId, stickerSaved);
+      }
     }
 
 
