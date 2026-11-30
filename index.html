@@ -1550,7 +1550,7 @@
       <fieldset class="organizer-stickers">
         <legend>Sticker für diesen Bereich</legend>
         <div id="organizerStickerChoices" class="organizer-sticker-choices"></div>
-        <small>Deine Sticker-Auswahl wird in diesem Browser gespeichert.</small>
+        <small>Dein Sticker wird mit deinem Bereich gespeichert.</small>
       </fieldset>
 
       <input
@@ -1758,29 +1758,8 @@
     };
 
     function readOrganizerSticker(projectId) {
-      if (!currentUser || !projectId) return "folder";
-      try {
-        const sticker = localStorage.getItem(organizerStickerKey(currentUser.id, projectId));
-        return Object.hasOwn(organizerStickerOptions, sticker) ? sticker : "folder";
-      } catch {
-        return "folder";
-      }
-    }
-
-    function organizerStickerKey(accountId, projectId) {
-      return "liora-organizer:sticker:" + accountId + ":" + projectId;
-    }
-
-    function storeOrganizerSticker(accountId, projectId, sticker) {
-      if (!projectId || !Object.hasOwn(organizerStickerOptions, sticker)) return false;
-      try {
-        const key = organizerStickerKey(accountId, projectId);
-        if (sticker === "folder") localStorage.removeItem(key);
-        else localStorage.setItem(key, sticker);
-        return true;
-      } catch {
-        return false;
-      }
+      const sticker = projects.find(project => String(project.id) === String(projectId))?.organizer_sticker;
+      return Object.hasOwn(organizerStickerOptions, sticker) ? sticker : "folder";
     }
 
     function organizerStickerMarkup(sticker) {
@@ -1800,12 +1779,12 @@
     }
 
     let organizerSaveTimer;
-    function showOrganizerSave(projectId, stickerSaved) {
+    function showOrganizerSave(projectId) {
       const status = document.getElementById("organizerSaveStatus");
       const area = document.querySelector('[data-organizer-project="' + Number(projectId) + '"] .organizer-sticker');
       area?.classList.add("is-saved");
       clearTimeout(organizerSaveTimer);
-      status.textContent = stickerSaved ? "✓ Bereich gespeichert" : "Bereich gespeichert. Sticker konnte in diesem Browser nicht gespeichert werden.";
+      status.textContent = "✓ Bereich gespeichert";
       organizerSaveTimer = setTimeout(() => { status.textContent = ""; }, 4000);
     }
 
@@ -2642,7 +2621,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
             .from("Projects")
             .insert({
               user_id: currentUser.id,
-              name: name
+              name: name,
+              organizer_sticker: sticker
             })
             .select("id")
             .single();
@@ -2656,7 +2636,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
           await supabaseClient
             .from("Projects")
             .update({
-              name: name
+              name: name,
+              organizer_sticker: sticker
             })
             .eq(
               "id",
@@ -2679,12 +2660,11 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
-      const stickerSaved = storeOrganizerSticker(accountId, savedId, sticker);
       closeDialog("projectDialog");
 
       await loadData();
       if (currentUser?.id === accountId) {
-        showOrganizerSave(savedId, stickerSaved);
+        showOrganizerSave(savedId);
       }
     }
 
