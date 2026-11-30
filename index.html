@@ -167,7 +167,7 @@
     margin-top: 13px;
   }
 
-  .login-box h1 {
+  .login-box .login-heading {
     margin: 0 0 14px;
     font-family: Georgia, "Times New Roman", serif;
     font-size: 47px;
@@ -181,6 +181,40 @@
     color: var(--muted);
     line-height: 1.7;
     margin: 0 0 30px;
+  }
+
+  .login-page { gap: clamp(32px, 6vw, 90px); }
+  .organizer-landing { position: relative; z-index: 2; width: min(470px, 100%); }
+  .landing-brand { color: var(--wine); font-size: .73rem; font-weight: 800; letter-spacing: .22em; }
+  .organizer-landing h1 { font-size: clamp(2.8rem, 6vw, 5rem); margin: .35em 0 .3em; letter-spacing: -.045em; }
+  .organizer-landing h1 em { color: var(--wine); }
+  .landing-copy { max-width: 40ch; color: var(--muted); line-height: 1.65; }
+  .landing-link { display: inline-block; padding: .65rem 0; color: var(--wine); font-weight: 750; text-underline-offset: .25em; }
+  .landing-preview { margin: 1.2rem 0 0; max-width: 370px; }
+  .landing-preview figcaption, .landing-install { margin-bottom: .65rem; color: var(--muted); font-size: .82rem; }
+  .landing-tabs { display: flex; flex-wrap: wrap; gap: .25rem; padding-inline: .4rem; }
+  .landing-tabs span { padding: .4rem .65rem .55rem; border-radius: .65rem .65rem 0 0; background: var(--wine-soft); color: var(--wine-dark); font-size: .78rem; }
+  .landing-tabs span:first-child { background: #e2f1e8; color: #2d6454; }
+  .landing-tabs span:last-child { background: #ede3f5; color: #674683; }
+  .landing-card {
+    position: relative;
+    display: grid;
+    gap: .55rem;
+    margin-top: -.18rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-size: .85rem;
+  }
+  .landing-card strong { font: 1.45rem Georgia, serif; }
+  #organizerLogin { scroll-margin-top: 1rem; }
+  .login-page:has(#resetPasswordBox:not(.hidden)) .organizer-landing,
+  .login-page:has(#activateAccountBox:not(.hidden)) .organizer-landing { display: none; }
+  @media (max-width: 760px) {
+    .login-page { flex-direction: column; }
+    .organizer-landing { width: min(450px, 100%); }
   }
 
   .login-box label {
@@ -1258,7 +1292,7 @@
       border-radius: 27px;
     }
 
-    .login-box h1 {
+    .login-box .login-heading {
       font-size: 42px;
     }
   }
@@ -1447,13 +1481,26 @@
 
   <section id="loginPage" class="login-page">
 
-    <div class="login-box">
+    <div class="organizer-landing">
+      <p class="landing-brand">LIORA · ORGANIZER</p>
+      <h1>Deine Links.<br><em>Schön sortiert.</em></h1>
+      <p class="landing-copy">Sammle Links für Projekte, Reisen und Ideen in deiner digitalen Kartei. Gib jedem Bereich ein eigenes Symbol, markiere Favoriten und finde Gespeichertes über die Suche wieder.</p>
+      <a class="landing-link" href="#organizerLogin">Zur Anmeldung <span aria-hidden="true">↓</span></a>
+      <figure class="landing-preview">
+        <figcaption>So kann deine Kartei aussehen</figcaption>
+        <div class="landing-tabs" aria-hidden="true"><span>Reisen</span><span>Content</span><span>Inspiration</span></div>
+        <div class="landing-card"><strong>Reisen</strong><span>☆ Mit dem Van nach Pisa</span><span>☆ Lieblingsorte in der Toskana</span></div>
+      </figure>
+      <p class="landing-install">Auf dem Handy und Desktop als App installierbar.</p>
+    </div>
+
+    <div id="organizerLogin" class="login-box">
 
       <div class="login-brand">
         LIORA · ORGANIZER
       </div>
 
-      <h1>Willkommen zurück.</h1>
+      <h2 class="login-heading">Willkommen zurück.</h2>
 
       <p class="login-text">
         Melde dich an, um deine persönlichen Bereiche
