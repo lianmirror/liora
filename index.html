@@ -1377,6 +1377,23 @@
   .chat-actions .more-button { border-color: transparent; background: transparent; }
   .chat-actions .menu button { display: block; width: auto; padding: 8px 12px; }
 
+  .resume-bookmark {
+    margin: 9px 0 3px;
+    padding: 12px 14px;
+    border: 1px solid #e6dce6;
+    border-inline-start: 3px solid var(--ink);
+    border-radius: 10px;
+    background: var(--cover-light);
+    overflow-wrap: anywhere;
+  }
+  .resume-bookmark h4 { margin: 0 0 5px; color: var(--ink); font: 600 1.1rem Georgia, serif; }
+  .resume-bookmark p, .chat-note { margin: 4px 0 0; color: var(--text); font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .resume-bookmark button { margin-top: 7px; min-height: 44px; border-radius: 10px; }
+  .chat-note { color: var(--muted); }
+  .resume-fields { margin: 14px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+  .resume-fields legend { color: var(--wine); font-weight: 650; }
+  .resume-fields small { display: block; margin: 6px 0; color: var(--muted); }
+
   @media (max-width: 540px) {
     .chat-actions > .edit-button { display: none; }
     .project-actions .small-button { padding-inline: 6px; }
@@ -1821,6 +1838,15 @@
         placeholder="z. B. Content, Strategie oder Ideen"
         autocomplete="off"
       >
+
+      <fieldset class="resume-fields">
+        <legend>Hier weitermachen</legend>
+        <label for="chatWhy">Warum habe ich das gespeichert? (optional)</label>
+        <input id="chatWhy" maxlength="240">
+        <label for="chatNextStep">Was mache ich als Nächstes? (optional)</label>
+        <input id="chatNextStep" maxlength="240">
+        <small>Notizen und Lesezeichen werden in diesem Browser gespeichert.</small>
+      </fieldset>
 
       <input
         type="hidden"
@@ -2445,6 +2471,49 @@ supabaseClient.auth.onAuthStateChange((event) => {
       return "bordeaux";
     }
 
+    function resumeStorageKey(accountId) {
+      return `liora-organizer-resume:${accountId}`;
+    }
+
+    function readResumeData(accountId) {
+      try {
+        const data = JSON.parse(localStorage.getItem(resumeStorageKey(accountId)));
+        if (data?.notes && data?.pins) return data;
+      } catch {
+        // The Organizer can still open links without browser storage.
+      }
+      return { notes: {}, pins: {} };
+    }
+
+    function saveResumeData(accountId, data, errorMessage) {
+      try {
+        localStorage.setItem(resumeStorageKey(accountId), JSON.stringify(data));
+        return true;
+      } catch {
+        alert(errorMessage);
+        return false;
+      }
+    }
+
+    function toggleResumeBookmark(chatId, projectId) {
+      if (!currentUser) return;
+      const accountId = currentUser.id;
+      const data = readResumeData(accountId);
+      const wasPinned = String(data.pins[projectId]) === String(chatId);
+      if (wasPinned) {
+        delete data.pins[projectId];
+      } else {
+        data.pins[projectId] = chatId;
+      }
+      if (saveResumeData(accountId, data, "Das Lesezeichen konnte in diesem Browser nicht gespeichert werden.")) {
+        render();
+        const target = wasPinned
+          ? document.querySelector(`#menu-${Number(chatId)}`)?.previousElementSibling
+          : document.querySelector(`[data-organizer-project="${Number(projectId)}"] .resume-bookmark button`);
+        target?.focus({ preventScroll: true });
+      }
+    }
+
     function render() {
 
       const container =
@@ -2479,6 +2548,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       let html = "";
 
+      const resume = readResumeData(currentUser?.id);
       projects.forEach(project => {
         if (!search && activeAgendaProject !== null &&
             String(project.id) !== activeAgendaProject) {
@@ -2489,6 +2559,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
           [...(project.chats || [])];
 
 
+        const pinned = chats.find(chat => String(chat.id) === String(resume.pins[project.id]));
+        const pinnedNote = resume.notes[pinned?.id];
         if (search) {
 
           chats = chats.filter(chat => {
@@ -2496,6 +2568,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
             return [
               chat.title,
               chat.category,
+              resume.notes[chat.id]?.why,
+              resume.notes[chat.id]?.next,
               project.name
             ]
             .join(" ")
@@ -2568,6 +2642,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
                 </div>
 
+                ${resume.notes[chat.id]?.why ? `<p class="chat-note">${escapeHtml(resume.notes[chat.id].why)}</p>` : ""}
+                ${resume.notes[chat.id]?.next ? `<p class="chat-note"><strong>Nächster Schritt</strong> · ${escapeHtml(resume.notes[chat.id].next)}</p>` : ""}
               </div>
 
 
@@ -2608,6 +2684,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
                   >
 
                     <button class="menu-edit" onclick="editChat(${chat.id})">Link bearbeiten</button>
+                    <button type="button" onclick="toggleResumeBookmark(${chat.id}, ${project.id})">
+                      ${pinned?.id === chat.id ? "Lesezeichen lösen" : "Als Lesezeichen anheften"}
+                    </button>
 
                     <button
                       class="remove"
@@ -2676,6 +2755,14 @@ supabaseClient.auth.onAuthStateChange((event) => {
             </div>
 
 
+            ${pinned && !search ? `
+              <section class="resume-bookmark">
+                <h4>Hier weitermachen</h4>
+                <p><strong>${escapeHtml(pinned.title)}</strong></p>
+                ${pinnedNote?.next || pinnedNote?.why ? `<p>${escapeHtml(pinnedNote.next || pinnedNote.why)}</p>` : ""}
+                <button type="button" class="secondary" onclick="openChat(${pinned.id})">Link öffnen</button>
+              </section>
+            ` : ""}
             <div class="chat-list">
               ${chatsHtml}
             </div>
@@ -2985,6 +3072,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
         "editChatId"
       ).value = "";
 
+      document.getElementById("chatWhy").value = "";
+      document.getElementById("chatNextStep").value = "";
+
       fillProjectSelect(
         projects[0].id
       );
@@ -3062,6 +3152,10 @@ supabaseClient.auth.onAuthStateChange((event) => {
       document.getElementById(
         "editChatId"
       ).value = chat.id;
+
+      const note = readResumeData(currentUser?.id).notes[chat.id];
+      document.getElementById("chatWhy").value = note?.why || "";
+      document.getElementById("chatNextStep").value = note?.next || "";
 
       fillProjectSelect(
         chat.project_id
@@ -3141,8 +3235,13 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
+      const accountId = currentUser.id;
+      const note = {
+        why: document.getElementById("chatWhy").value.trim(),
+        next: document.getElementById("chatNextStep").value.trim()
+      };
+      let savedId = editId;
       let error;
-
 
       if (!editId) {
 
@@ -3156,8 +3255,11 @@ supabaseClient.auth.onAuthStateChange((event) => {
               url: url,
               category: category || null,
               favorite: false
-            });
+            })
+            .select("id")
+            .single();
 
+        savedId = result.data?.id;
         error = result.error;
 
       } else {
@@ -3191,6 +3293,18 @@ supabaseClient.auth.onAuthStateChange((event) => {
         return;
       }
 
+
+      const resume = readResumeData(accountId);
+      const oldProjectId = editId ? findChat(editId)?.project_id : null;
+      const oldNote = resume.notes[savedId];
+      const removePin = oldProjectId != null && Number(oldProjectId) !== projectId &&
+        String(resume.pins[oldProjectId]) === String(savedId);
+      if (note.why || note.next || oldNote || removePin) {
+        if (note.why || note.next) resume.notes[savedId] = note;
+        else delete resume.notes[savedId];
+        if (removePin) delete resume.pins[oldProjectId];
+        saveResumeData(accountId, resume, "Der Link wurde gespeichert. Die Notizen konnten in diesem Browser nicht gespeichert werden.");
+      }
 
       closeDialog("chatDialog");
 
@@ -3309,11 +3423,13 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
     async function confirmDeleteChat() {
 
-      if (!deleteTarget) {
+      if (!deleteTarget || !currentUser) {
         return;
       }
 
-
+      const accountId = currentUser.id;
+      const chatId = deleteTarget;
+      const projectId = findChat(chatId)?.project_id;
       const {
         error
       } = await supabaseClient
@@ -3321,7 +3437,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
         .delete()
         .eq(
           "id",
-          Number(deleteTarget)
+          Number(chatId)
         );
 
 
@@ -3336,6 +3452,14 @@ supabaseClient.auth.onAuthStateChange((event) => {
         return;
       }
 
+
+      const resume = readResumeData(accountId);
+      const pinned = String(resume.pins[projectId]) === String(chatId);
+      if (resume.notes[chatId] || pinned) {
+        delete resume.notes[chatId];
+        if (pinned) delete resume.pins[projectId];
+        saveResumeData(accountId, resume, "Der Link wurde entfernt. Die lokalen Notizen konnten nicht gelöscht werden.");
+      }
 
       deleteTarget = null;
 
