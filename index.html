@@ -613,6 +613,15 @@
     box-shadow: var(--shadow-hover);
   }
   .organizer-account-panel .account-email { max-width: 100%; }
+  .organizer-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1rem;
+    font-size: .8rem;
+  }
+  .organizer-legal-links a { color: var(--wine-dark); text-underline-offset: .2em; }
+  .login-legal-footer { margin-top: 1rem; }
+  .login-legal-footer .organizer-legal-links { justify-content: center; }
   .organizer-footer p { margin: 0 0 .4rem; }
   .organizer-footer #lioraAdminButton {
     border: 0;
@@ -1668,6 +1677,12 @@
         Der Zugang zu Liora Organizer ist ausschließlich
         für freigeschaltete Liora Kundinnen vorgesehen.
       </p>
+      <footer class="login-legal-footer">
+        <nav class="organizer-legal-links" aria-label="Rechtliche Informationen">
+        <a href="https://nyraimpressum.netlify.app">Impressum</a>
+        <a href="https://nyradatenschutz.netlify.app">Datenschutz</a>
+      </nav>
+      </footer>
 
     </div>
 
@@ -1779,6 +1794,10 @@
 
     <footer class="notice organizer-footer">
       <p>Liora Organizer speichert deine selbst angelegten Bereiche und die von dir hinterlegten Chat-Verweise. Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.</p>
+      <nav class="organizer-legal-links" aria-label="Rechtliche Informationen">
+        <a href="https://nyraimpressum.netlify.app">Impressum</a>
+        <a href="https://nyradatenschutz.netlify.app">Datenschutz</a>
+      </nav>
       <button type="button" class="hidden" id="lioraAdminButton">Admin</button>
     </footer>
 
