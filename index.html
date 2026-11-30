@@ -1513,7 +1513,7 @@
 
   <section id="loginPage" class="login-page">
 
-    <div class="organizer-landing">
+    <div class="organizer-landing hidden">
       <p class="landing-brand">LIORA · ORGANIZER</p>
       <h1>Deine Links.<br><em>Schön sortiert.</em></h1>
       <p class="landing-copy">Sammle Links für Projekte, Reisen und Ideen in deiner digitalen Kartei. Gib jedem Bereich ein eigenes Symbol, markiere Favoriten und finde Gespeichertes über die Suche wieder.</p>
@@ -3769,7 +3769,10 @@ supabaseClient.auth.onAuthStateChange((event) => {
       if (!organizerAccountMenu.contains(event.target)) organizerAccountMenu.open = false;
     });
 
-    render(true);
+    if (new URLSearchParams(location.search).get("vorschau") === "1") {
+      document.querySelector(".organizer-landing").classList.remove("hidden");
+      render(true);
+    }
     checkSession();
 
   </script>
