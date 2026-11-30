@@ -3024,7 +3024,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
         }
 
         const changes = {};
-        if (name !== project.name) changes.name = name;
+        if (name !== project.name.trim()) changes.name = name;
         if (sticker !== readOrganizerSticker(editId)) changes.organizer_sticker = sticker;
 
         // Symbolfarben werden lokal gespeichert und brauchen kein Supabase-Update.
@@ -3046,7 +3046,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
         console.error(error);
 
         alert(
-          "Der Bereich konnte nicht gespeichert werden."
+          editId
+            ? `Name oder Symbol konnten in Supabase nicht gespeichert werden${error.code ? ` (${error.code})` : ""}.`
+            : "Der neue Bereich konnte in Supabase nicht angelegt werden."
         );
 
         return;
@@ -3062,8 +3064,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       if (editId) {
         const project = projects.find(item => String(item.id) === editId);
-        project.name = name;
-        project.organizer_sticker = sticker;
+        if (project.name.trim() !== name) project.name = name;
+        if (readOrganizerSticker(editId) !== sticker) project.organizer_sticker = sticker;
         render();
       } else {
         await loadData();
