@@ -597,10 +597,29 @@
   }
 }
 
-  .organizer-quick-guide summary {
-    cursor: pointer;
-    color: var(--wine-dark);
-    font-weight: 700;
+  #organizerAccountMenu { position: relative; z-index: 21; }
+  #organizerAccountMenu summary { cursor: pointer; white-space: nowrap; }
+  .organizer-account-panel {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + .5rem);
+    display: grid;
+    gap: .5rem;
+    width: min(230px, calc(100vw - 2rem));
+    padding: .75rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--card);
+    box-shadow: var(--shadow-hover);
+  }
+  .organizer-account-panel .account-email { max-width: 100%; }
+  .organizer-footer p { margin: 0 0 .4rem; }
+  .organizer-footer #lioraAdminButton {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    text-decoration: underline;
+    padding: .5rem 0;
   }
 
   .organizer-quick-guide dl { margin: 1rem 0; }
@@ -1656,21 +1675,14 @@
         <span class="brand-cat" hidden aria-hidden="true">🐱</span>
       </button>
 
-      <div class="account">
-
-        <span
-          id="accountEmail"
-          class="account-email"
-        ></span>
-
-        <button
-          class="secondary"
-          onclick="logout()"
-        >
-          Abmelden
-        </button>
-
-      </div>
+      <details class="account" id="organizerAccountMenu">
+        <summary class="secondary">Menü</summary>
+        <div class="organizer-account-panel">
+          <span id="accountEmail" class="account-email"></span>
+          <button type="button" class="secondary" id="organizerGuideButton">Kurzanleitung</button>
+          <button type="button" class="secondary" onclick="logout()">Abmelden</button>
+        </div>
+      </details>
 
     </div>
 
@@ -1682,21 +1694,6 @@
   Sammle wichtige Chats, Projekte, Seiten und Ressourcen
   an einem Ort – organisiert in deinen eigenen Bereichen.
 </p>
-
-    <details class="organizer-explainer organizer-quick-guide">
-      <summary>Kurzanleitung</summary>
-      <dl>
-        <dt>Bereiche anlegen</dt>
-        <dd>Tippe oben auf „Bereich erstellen“, gib dem Bereich einen Namen und wähle ein Symbol und eine Farbe. Über den Stift auf der Karte kannst du sie später ändern.</dd>
-        <dt>Links speichern</dt>
-        <dd>Tippe auf „Link speichern“ oder direkt in einem Bereich auf „+ Link“. Füge die Webadresse ein und wähle den passenden Bereich. Unter „Mach ich später. Wirklich.“ kannst du Links erst mal sammeln.</dd>
-        <dt>Links wiederfinden</dt>
-        <dd>Wechsle unter „Meine Bereiche“ zwischen den Reitern oder nutze „Links durchsuchen“. Mit dem Stern markierst du einen Favoriten. Über „…“ findest du weitere Optionen zum Link.</dd>
-        <dt>Weitere LIORA-Apps</dt>
-        <dd>StoryApp und Director &amp; Studio findest du unter „Weiteres“, unterhalb deiner Bereiche.</dd>
-      </dl>
-      <p><strong>Fragen oder Feedback?</strong> Schreib an <a href="mailto:elynagoes@outlook.com">elynagoes@outlook.com</a>.</p>
-    </details>
 
     <div class="top-actions">
 
@@ -1768,11 +1765,10 @@
     </details>
     <p class="organizer-save-status" id="organizerSaveStatus" role="status"></p>
 
-    <p class="notice">
-      Liora Organizer speichert deine selbst angelegten Bereiche
-      und die von dir hinterlegten Chat-Verweise.
-      Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.
-    </p>
+    <footer class="notice organizer-footer">
+      <p>Liora Organizer speichert deine selbst angelegten Bereiche und die von dir hinterlegten Chat-Verweise. Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.</p>
+      <button type="button" class="hidden" id="lioraAdminButton">Admin</button>
+    </footer>
 
   </main>
 
@@ -1780,6 +1776,26 @@
   <!-- =========================
        BEREICH
   ========================== -->
+
+  <dialog id="organizerGuide" aria-labelledby="organizerGuideTitle">
+    <div class="modal organizer-quick-guide">
+      <h2 id="organizerGuideTitle">Kurzanleitung</h2>
+      <dl>
+        <dt>Bereiche anlegen</dt>
+        <dd>Tippe oben auf „Bereich erstellen“, gib dem Bereich einen Namen und wähle ein Symbol und eine Farbe. Über den Stift auf der Karte kannst du sie später ändern.</dd>
+        <dt>Links speichern</dt>
+        <dd>Tippe auf „Link speichern“ oder direkt in einem Bereich auf „+ Link“. Füge die Webadresse ein und wähle den passenden Bereich. Unter „Mach ich später. Wirklich.“ kannst du Links erst mal sammeln.</dd>
+        <dt>Links wiederfinden</dt>
+        <dd>Wechsle unter „Meine Bereiche“ zwischen den Reitern oder nutze „Links durchsuchen“. Mit dem Stern markierst du einen Favoriten. Über „…“ findest du weitere Optionen zum Link.</dd>
+        <dt>Weitere LIORA-Apps</dt>
+        <dd>StoryApp und Director &amp; Studio findest du unter „Weiteres“, unterhalb deiner Bereiche.</dd>
+      </dl>
+      <p><strong>Fragen oder Feedback?</strong> Schreib an <a href="mailto:elynagoes@outlook.com">elynagoes@outlook.com</a>.</p>
+      <form class="modal-actions" method="dialog">
+        <button class="secondary">Schließen</button>
+      </form>
+    </div>
+  </dialog>
 
   <dialog id="projectDialog">
 
@@ -2331,6 +2347,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 });
     async function logout() {
 
+      organizerAccountMenu.open = false;
       await supabaseClient.auth.signOut();
 
       currentUser = null;
@@ -3728,6 +3745,18 @@ supabaseClient.auth.onAuthStateChange((event) => {
        START
     ========================= */
 
+    const organizerAccountMenu = document.getElementById("organizerAccountMenu");
+    document.getElementById("organizerGuideButton").addEventListener("click", () => {
+      organizerAccountMenu.open = false;
+      document.getElementById("organizerGuide").showModal();
+    });
+    document.getElementById("organizerGuide").addEventListener("close", () => {
+      organizerAccountMenu.querySelector("summary").focus();
+    });
+    document.addEventListener("click", event => {
+      if (!organizerAccountMenu.contains(event.target)) organizerAccountMenu.open = false;
+    });
+
     render(true);
     checkSession();
 
@@ -4259,33 +4288,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
   }
 
   function installLioraAdmin() {
-    const account = document.querySelector(
-      "#memberApp .account"
-    );
-
-    const logoutButton = account?.querySelector(
-      'button[onclick="logout()"]'
-    );
-
-    if (!account || !logoutButton) {
-      console.error(
-        "Liora Admin: Kontobereich nicht gefunden."
-      );
-      return;
-    }
-
-    const button = document.createElement("button");
-
-    button.id = "lioraAdminButton";
-    button.type = "button";
-    button.className = "secondary hidden";
-    button.textContent = "Admin";
-    button.addEventListener(
-      "click",
-      window.lioraOpenAdmin
-    );
-
-    account.insertBefore(button, logoutButton);
+    document.getElementById("lioraAdminButton")
+      .addEventListener("click", window.lioraOpenAdmin);
 
     document
       .getElementById("lioraAdminAddForm")
