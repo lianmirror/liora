@@ -1215,6 +1215,108 @@
     .organizer-sticker.is-saved { animation: organizer-wiggle .35s ease-out; }
     @keyframes organizer-wiggle { 35% { transform: rotate(-12deg) scale(1.13); } 70% { transform: rotate(7deg); } }
   }
+
+  .project {
+    --cover: #e8def7;
+    --cover-light: #f6efff;
+    --ink: #4e346a;
+    padding: 10px;
+    background: #fdfaf7;
+    box-shadow: 0 10px 26px #41223510;
+  }
+
+  .project:has(.project-title [data-sticker="idea"]),
+  .project:has(.project-title [data-sticker="heart"]),
+  .project:nth-of-type(3n + 2) {
+    --cover: #cfeade;
+    --cover-light: #eef8ef;
+    --ink: #245648;
+  }
+
+  .project:has(.project-title [data-sticker="video"]),
+  .project:nth-of-type(3n + 3) {
+    --cover: #f2d6de;
+    --cover-light: #fef0ec;
+    --ink: #722f42;
+  }
+
+  .project::before { display: none; }
+  .project-header {
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    gap: 6px;
+    min-height: 80px;
+    padding: 12px;
+    border-radius: 17px;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 92% 120%, #ffffff80 0 32px, transparent 33px 44px, #ffffff6b 45px 47px, transparent 48px),
+      linear-gradient(125deg, var(--cover-light), var(--cover));
+  }
+
+  .project-title { min-width: 0; gap: 8px; }
+  .project-title h3 { overflow-wrap: anywhere; color: var(--ink); }
+  .project-title .organizer-sticker {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #ffffffdf;
+    background: #ffffffa0;
+    color: var(--ink);
+    transform: rotate(-7deg);
+    box-shadow: 0 3px 8px #41223515;
+  }
+
+  .project .count { background: #ffffff90; color: var(--ink); padding: 3px 7px; }
+  .project-actions { gap: 2px; }
+  .project-actions .small-button { color: var(--ink); min-height: 44px; white-space: nowrap; }
+  .chat-list { margin-top: 8px; gap: 5px; }
+  .chat {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 4px;
+    align-items: center;
+    padding: 8px 3px;
+    border: 1px solid #722f4214;
+    border-radius: 14px;
+    background: #ffffff9c;
+  }
+
+  .chat-title { margin-bottom: 0; line-height: 1.25; }
+  .chat .meta:not(:empty) { margin-top: 5px; }
+  .chat .tag { background: var(--cover-light); color: var(--ink); padding: 3px 8px; }
+  .chat .favorite { min-height: 44px; color: #776971; }
+  .chat .favorite.active { color: #916018; }
+  .chat-actions { grid-column: auto; width: auto; flex-wrap: nowrap; gap: 2px; }
+  .chat-actions button {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+  }
+
+  .chat-actions .open-button { border-color: transparent; background: var(--ink); color: white; }
+  .chat-actions .open-button:hover { filter: brightness(.85); }
+  .chat-actions .more-button { border-color: transparent; background: transparent; }
+  .chat-actions .menu button { display: block; width: auto; padding: 8px 12px; }
+
+  @media (max-width: 540px) {
+    .chat-actions > .edit-button { display: none; }
+    .project-actions .small-button { padding-inline: 6px; }
+    .project-header { padding-inline: 8px; }
+  }
+
+  @media (min-width: 541px) {
+    .chat-actions .menu .menu-edit { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .project-title .organizer-sticker { transition: transform 180ms ease; }
+    .project-header:hover .organizer-sticker { transform: rotate(3deg); }
+  }
+
 </style>
 </head>
 
@@ -2359,15 +2461,19 @@ supabaseClient.auth.onAuthStateChange((event) => {
                 <button
                   class="open-button"
                   onclick="openChat(${chat.id})"
+                  title="Link öffnen"
+                  aria-label="Link öffnen"
                 >
-                  Öffnen →
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </button>
 
                 <button
                   class="edit-button"
                   onclick="editChat(${chat.id})"
+                  title="Link bearbeiten"
+                  aria-label="Link bearbeiten"
                 >
-                  Bearbeiten
+                  <svg class="organizer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L20 7l-4-4L4 15z"/></svg>
                 </button>
 
 
@@ -2385,6 +2491,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
                     class="menu"
                     id="menu-${chat.id}"
                   >
+
+                    <button class="menu-edit" onclick="editChat(${chat.id})">Link bearbeiten</button>
 
                     <button
                       class="remove"
