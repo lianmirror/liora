@@ -1216,27 +1216,47 @@
     @keyframes organizer-wiggle { 35% { transform: rotate(-12deg) scale(1.13); } 70% { transform: rotate(7deg); } }
   }
 
+  .agenda-content {
+    gap: 0;
+    isolation: isolate;
+  }
+
+  .agenda-content > .project + .project {
+    margin-top: -8px;
+  }
+
+  .agenda-content > .project:has(.menu.visible) {
+    z-index: 1;
+  }
+
   .project {
-    --cover: #e8def7;
-    --cover-light: #f6efff;
-    --ink: #4e346a;
-    padding: 10px;
-    background: #fdfaf7;
-    box-shadow: 0 10px 26px #41223510;
+    --cover: #e9e0ef;
+    --cover-light: #f5eff7;
+    --ink: #503c58;
+    padding: 10px 10px 22px;
+    border-color: #6f4d591f;
+    border-radius: 24px;
+    background: #fcf9f5;
+    box-shadow: 0 5px 15px #41223512, 0 -1px 3px #41223508;
+  }
+
+  .project:hover {
+    transform: none;
+    box-shadow: 0 5px 15px #41223512, 0 -1px 3px #41223508;
   }
 
   .project:has(.project-title [data-sticker="idea"]),
   .project:has(.project-title [data-sticker="heart"]),
   .project:nth-of-type(3n + 2) {
-    --cover: #cfeade;
-    --cover-light: #eef8ef;
-    --ink: #245648;
+    --cover: #dee9e0;
+    --cover-light: #f0f5ed;
+    --ink: #34574b;
   }
 
   .project:has(.project-title [data-sticker="video"]),
   .project:nth-of-type(3n + 3) {
-    --cover: #f2d6de;
-    --cover-light: #fef0ec;
+    --cover: #eedde2;
+    --cover-light: #faf0f1;
     --ink: #722f42;
   }
 
@@ -1248,11 +1268,10 @@
     gap: 6px;
     min-height: 80px;
     padding: 12px;
-    border-radius: 17px;
+    border: 1px solid #ffffffb8;
+    border-radius: 16px;
     color: var(--ink);
-    background:
-      radial-gradient(circle at 92% 120%, #ffffff80 0 32px, transparent 33px 44px, #ffffff6b 45px 47px, transparent 48px),
-      linear-gradient(125deg, var(--cover-light), var(--cover));
+    background: linear-gradient(125deg, var(--cover-light), var(--cover));
   }
 
   .project-title { min-width: 0; gap: 8px; }
@@ -1263,8 +1282,8 @@
     border: 1px solid #ffffffdf;
     background: #ffffffa0;
     color: var(--ink);
-    transform: rotate(-7deg);
-    box-shadow: 0 3px 8px #41223515;
+    transform: rotate(-4deg);
+    box-shadow: 0 2px 6px #41223512;
   }
 
   .project .count { background: #ffffff90; color: var(--ink); padding: 3px 7px; }
