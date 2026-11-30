@@ -1361,8 +1361,8 @@
     width: 42px;
     height: 42px;
     border: 1px solid #ffffffdf;
-    background: #ffffffa0;
-    color: var(--ink);
+    background: var(--agenda-tint, #f1e1e4);
+    color: var(--agenda-ink, #722f42);
     transform: rotate(-4deg);
     box-shadow: 0 2px 6px #41223512;
   }
@@ -1774,7 +1774,7 @@
         <small>Das Symbol erscheint oben im Bereichs-Tab.</small>
       </fieldset>
       <fieldset class="organizer-stickers">
-        <legend>Symbolfarbe im Register</legend>
+        <legend>Symbolfarbe für Karte und Register</legend>
         <div id="organizerColorChoices" class="organizer-color-choices"></div>
       </fieldset>
 
@@ -2761,7 +2761,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
         html += `
 
-          <article class="project" data-organizer-project="${project.id}">
+          <article class="project" data-organizer-project="${project.id}" style="--agenda-ink: ${agendaColors[readAgendaColor(project.id)][1]}; --agenda-tint: ${agendaColors[readAgendaColor(project.id)][2]}">
 
             <div class="project-header">
 
