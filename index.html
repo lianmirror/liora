@@ -1427,7 +1427,7 @@
   </p>
 
   <div class="organizer-examples">
-    <span>ChatGPT-Chats</span>
+    <span>Chat-Verläufe</span>
     <span>Canva-Projekte</span>
     <span>Dokumente</span>
     <span>Kundenlinks</span>
@@ -1514,7 +1514,7 @@
     <p class="notice">
       Liora Organizer speichert deine selbst angelegten Bereiche
       und die von dir hinterlegten Chat-Verweise.
-      Der eigentliche Chat bleibt bei ChatGPT.
+      Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.
     </p>
 
   </main>
@@ -1617,7 +1617,7 @@
       <input
         id="chatUrl"
         type="url"
-        placeholder="https://chatgpt.com/..."
+        placeholder="https://…"
         autocomplete="off"
         required
       >
@@ -1692,7 +1692,7 @@
 
         <br><br>
 
-        Der Chat selbst bleibt weiterhin in ChatGPT
+        Der verlinkte Inhalt bleibt an seinem ursprünglichen Ort
         verfügbar.
 
       </div>
@@ -1805,6 +1805,11 @@
       installButton.hidden = true;
       await prompt.prompt();
     });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./organizer-sw.js").catch(error => {
+        console.warn("LIORA Organizer: Service Worker konnte nicht registriert werden", error);
+      });
+    }
     window.addEventListener("appinstalled", () => { installHelp.hidden = true; });
 
 
