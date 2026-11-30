@@ -614,8 +614,9 @@
 
   .search {
     width: 100%;
-    padding: 18px 20px 18px 50px;
-    border-radius: 19px;
+    min-height: 48px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 13px;
     border: 1px solid rgba(114,47,66,.13);
     background: rgba(255,250,247,.9);
     color: var(--text);
@@ -640,7 +641,7 @@
   ========================= */
 
   .section-head {
-    margin: 49px 0 19px;
+    margin: 35px 0 11px;
   }
 
   .section-head h2 {
@@ -654,9 +655,9 @@
   .section-head h2::after {
     content: "";
     display: block;
-    width: 31px;
-    height: 2px;
-    margin-top: 10px;
+    width: 24px;
+    height: 1px;
+    margin-top: 0;
     background: var(--rose);
   }
 
@@ -672,38 +673,41 @@
 
 
   .projects:has(.agenda-register) {
-    grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
-    gap: 0;
+    grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+    gap: 8px;
     align-items: start;
   }
 
   .agenda-register {
     display: grid;
     gap: 5px;
-    padding: 8px 12px 12px 2px;
+    padding: 13px 0 8px 3px;
   }
 
   .agenda-tab {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 1px solid #e7d8d5;
-    border-radius: 14px;
-    background: linear-gradient(155deg, #fffaf7, #f7eeeb);
-    color: #412d34;
-    font: inherit;
+    min-height: 46px;
+    margin-inline-end: 6px;
+    padding: 8px 11px;
+    border: 1px solid #e3dbe7;
+    border-radius: 13px 7px 7px 13px;
+    background: linear-gradient(150deg, #fffdf9, #f4edf3);
+    color: #4f4057;
+    line-height: 1.25;
+    font-size: .875rem;
+    font-weight: 600;
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
   }
 
   .agenda-tab .organizer-sticker {
-    width: 1.7rem;
-    height: 1.7rem;
-    border-radius: 8px;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 7px;
     color: var(--agenda-ink, #722f42);
     background: var(--agenda-tint, #f1e1e4);
   }
@@ -715,18 +719,25 @@
 
   .agenda-tab-count {
     flex: 0 0 auto;
-    min-width: 1.5rem;
+    min-width: 1.35rem;
     padding: 2px 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .72);
+    border-radius: 6px;
+    background: #eee7ef;
+    color: #564362;
     font-size: .8em;
+    font-variant-numeric: tabular-nums;
     text-align: center;
   }
 
+  .agenda-tab:hover {
+    border-color: #bcabc9;
+  }
+
   .agenda-tab[aria-pressed="true"] {
-    border-color: #c9959d;
-    box-shadow: inset 0 -2px var(--wine), 0 3px 9px #722f4214;
-    background: #fffaf7;
+    margin-inline-end: 0;
+    border-color: #c5b1d0;
+    box-shadow: inset 3px 0 var(--wine), 0 2px 6px #49305210;
+    background: #fffdf9;
     color: var(--wine-dark);
     font-weight: 700;
   }
@@ -738,24 +749,31 @@
 
   .agenda-content {
     display: grid;
-    gap: 17px;
     min-width: 0;
   }
 
   @media (max-width: 680px) {
     .projects:has(.agenda-register) {
       grid-template-columns: minmax(0, 1fr);
+      gap: 0;
     }
 
     .agenda-register {
       display: flex;
       overflow-x: auto;
-      padding: 4px 3px 8px;
+      padding: 4px 4px 7px;
     }
 
-    .agenda-tab {
+    .agenda-tab,
+    .agenda-tab[aria-pressed="true"] {
       flex: 0 0 auto;
       max-width: min(240px, 80%);
+      margin: 0;
+      border-radius: 12px 12px 5px 5px;
+    }
+
+    .agenda-tab[aria-pressed="true"] {
+      box-shadow: inset 0 -2px var(--wine), 0 2px 6px #49305210;
     }
   }
 
@@ -1223,6 +1241,11 @@
   .organizer-apps .liora-tool-icon { justify-content: center; font-size: 1.45rem; background: #e8def7; color: #4e346a; }
   .organizer-apps a:nth-child(2) .liora-tool-icon { background: #d8efe6; color: #255447; }
   .organizer-apps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .organizer-apps .liora-tool-card {
+    border-color: #e6dce6;
+    background: #fffdfa;
+    box-shadow: 0 4px 14px #49305210;
+  }
   .organizer-stickers { margin: 1rem 0; border: 1px solid var(--line); border-radius: 14px; padding: .65rem; }
   .organizer-sticker-choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .5rem; }
   .organizer-sticker-choices label { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
@@ -1255,7 +1278,7 @@
   }
 
   .agenda-content > .project + .project {
-    margin-top: -8px;
+    margin-top: -6px;
   }
 
   .agenda-content > .project:has(.menu.visible) {
@@ -1266,11 +1289,11 @@
     --cover: #e9e0ef;
     --cover-light: #f5eff7;
     --ink: #503c58;
-    padding: 10px 10px 22px;
-    border-color: #6f4d591f;
-    border-radius: 24px;
-    background: #fcf9f5;
-    box-shadow: 0 5px 15px #41223512, 0 -1px 3px #41223508;
+    padding: 8px 8px 17px;
+    border-color: #e6dce6;
+    border-radius: 20px;
+    background: #fffdfa;
+    box-shadow: 0 4px 14px #49305210;
   }
 
   .project:hover {
@@ -1299,10 +1322,10 @@
     isolation: isolate;
     align-items: center;
     gap: 6px;
-    min-height: 80px;
-    padding: 12px;
+    min-height: 64px;
+    padding: 9px 12px;
     border: 1px solid #ffffffb8;
-    border-radius: 16px;
+    border-radius: 13px;
     color: var(--ink);
     background: linear-gradient(125deg, var(--cover-light), var(--cover));
   }
