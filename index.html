@@ -1190,6 +1190,31 @@
       font-size: 42px;
     }
   }
+
+  .organizer-icon { width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -.2em; }
+  .organizer-icon-label, .organizer-apps .liora-tool-icon { display: inline-flex; align-items: center; gap: .45em; }
+  .organizer-apps .liora-tool-icon { justify-content: center; font-size: 1.45rem; background: #e8def7; color: #4e346a; }
+  .organizer-apps a:nth-child(2) .liora-tool-icon { background: #d8efe6; color: #255447; }
+  .organizer-apps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .organizer-stickers { margin: 1rem 0; border: 1px solid var(--line); border-radius: 14px; padding: .65rem; }
+  .organizer-sticker-choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .5rem; }
+  .organizer-sticker-choices label { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
+  .organizer-sticker-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .organizer-sticker-choices input:checked + .organizer-sticker { outline: 2px solid var(--wine); outline-offset: -2px; }
+  .organizer-sticker-choices input:focus-visible + .organizer-sticker { outline: 3px solid var(--wine); outline-offset: 2px; }
+  .organizer-sticker { width: 2.1rem; height: 2.1rem; flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 11px; background: #e8def7; color: #4e346a; font-size: 1.05rem; }
+  .organizer-sticker[data-sticker="idea"], .organizer-sticker[data-sticker="heart"] { background: #d8efe6; color: #255447; }
+  .organizer-sticker[data-sticker="video"] { background: #f1e1e4; color: #722f42; }
+  .organizer-install { margin-top: 1.25rem; padding: .8rem 1rem; border: 1px solid var(--line); background: var(--card); border-radius: 14px; }
+  .organizer-install summary { cursor: pointer; color: var(--wine); font-weight: 700; }
+  .organizer-install p { margin: .6rem 0; }
+  .organizer-install [hidden] { display: none; }
+  .organizer-save-status { position: fixed; z-index: 20; bottom: 1rem; right: 1rem; max-width: calc(100% - 2rem); margin: 0; background: #d8efe6; color: #255447; border-radius: 13px; box-shadow: 0 5px 18px #2b211f25; }
+  .organizer-save-status:not(:empty) { padding: .7rem 1rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .organizer-sticker.is-saved { animation: organizer-wiggle .35s ease-out; }
+    @keyframes organizer-wiggle { 35% { transform: rotate(-12deg) scale(1.13); } 70% { transform: rotate(7deg); } }
+  }
 </style>
 </head>
 
@@ -1722,6 +1747,87 @@
     let currentUser = null;
     let projects = [];
     let deleteTarget = null;
+
+    const organizerStickerOptions = {
+      folder: ["Ordner", "<svg class=\"organizer-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/></svg>"],
+      idea: ["Ideen", "💡"],
+      sparkle: ["Highlights", "✦"],
+      video: ["Videos", "🎬"],
+      notes: ["Notizen", "📓"],
+      heart: ["Lieblingslinks", "♥"]
+    };
+
+    function readOrganizerSticker(projectId) {
+      if (!currentUser || !projectId) return "folder";
+      try {
+        const sticker = localStorage.getItem(organizerStickerKey(currentUser.id, projectId));
+        return Object.hasOwn(organizerStickerOptions, sticker) ? sticker : "folder";
+      } catch {
+        return "folder";
+      }
+    }
+
+    function organizerStickerKey(accountId, projectId) {
+      return "liora-organizer:sticker:" + accountId + ":" + projectId;
+    }
+
+    function storeOrganizerSticker(accountId, projectId, sticker) {
+      if (!projectId || !Object.hasOwn(organizerStickerOptions, sticker)) return false;
+      try {
+        const key = organizerStickerKey(accountId, projectId);
+        if (sticker === "folder") localStorage.removeItem(key);
+        else localStorage.setItem(key, sticker);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function organizerStickerMarkup(sticker) {
+      const [label, image] = organizerStickerOptions[sticker];
+      return '<span aria-hidden="true" class="organizer-sticker" data-sticker="' + sticker + '" title="' + label + '">' + image + '</span>';
+    }
+
+    function organizerSticker(projectId) {
+      return organizerStickerMarkup(readOrganizerSticker(projectId));
+    }
+
+    function showOrganizerStickers(projectId) {
+      const current = readOrganizerSticker(projectId);
+      document.getElementById("organizerStickerChoices").innerHTML = Object.entries(organizerStickerOptions).map(([sticker, [label]]) =>
+        '<label><input type="radio" name="organizerSticker" aria-label="' + label + '" value="' + sticker + '"' + (current === sticker ? ' checked' : '') + '>' + organizerStickerMarkup(sticker) + '</label>'
+      ).join("");
+    }
+
+    let organizerSaveTimer;
+    function showOrganizerSave(projectId, stickerSaved) {
+      const status = document.getElementById("organizerSaveStatus");
+      const area = document.querySelector('[data-organizer-project="' + Number(projectId) + '"] .organizer-sticker');
+      area?.classList.add("is-saved");
+      clearTimeout(organizerSaveTimer);
+      status.textContent = stickerSaved ? "✓ Bereich gespeichert" : "Bereich gespeichert. Sticker konnte in diesem Browser nicht gespeichert werden.";
+      organizerSaveTimer = setTimeout(() => { status.textContent = ""; }, 4000);
+    }
+
+    const installButton = document.getElementById("organizerInstallButton");
+    const installHelp = document.getElementById("organizerInstallHelp");
+    let organizerInstallPrompt;
+
+    if (window.matchMedia("(display-mode: standalone)").matches) installHelp.hidden = true;
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      organizerInstallPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      const prompt = organizerInstallPrompt;
+      if (!prompt) return;
+      organizerInstallPrompt = null;
+      installButton.hidden = true;
+      await prompt.prompt();
+    });
+    window.addEventListener("appinstalled", () => { installHelp.hidden = true; });
+
 
 
     /* =========================
@@ -2322,7 +2428,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
         html += `
 
-          <article class="project">
+          <article class="project" data-organizer-project="${project.id}">
 
             <div class="project-header">
 
