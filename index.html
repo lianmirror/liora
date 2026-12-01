@@ -1369,7 +1369,7 @@
   .organizer-stickers { margin: 1rem 0; border: 1px solid var(--line); border-radius: 14px; padding: .65rem; }
   .organizer-sticker-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: .35rem; margin-bottom: .5rem; }
   .organizer-sticker-choices label { justify-content: center; }
-  .organizer-sticker-choices .organizer-sticker {
+  #organizerStickerChoices .organizer-sticker {
     width: 44px;
     height: 44px;
     border: 1px solid var(--line);
@@ -1377,7 +1377,7 @@
     color: var(--picker-ink, var(--wine));
     background: var(--card);
   }
-  .organizer-sticker-choices input:checked + .organizer-sticker { background: var(--picker-tint, var(--wine-soft)); }
+  #organizerStickerChoices input:checked + .organizer-sticker { background: var(--picker-tint, var(--wine-soft)); }
   .organizer-sticker-choices label { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
   .organizer-sticker-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
   .organizer-sticker-choices input:checked + .organizer-sticker { outline: 2px solid var(--wine); outline-offset: -2px; }
