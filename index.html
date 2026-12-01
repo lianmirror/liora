@@ -633,6 +633,11 @@
     padding: .5rem 0;
   }
 
+  .project-form-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .project-form-actions { flex-wrap: wrap; }
+  #projectDeleteStatus:empty { display: none; }
+  #projectDeleteStatus { color: var(--muted); font-size: .9rem; }
+
   .organizer-quick-guide dl { margin: 1rem 0; }
   .organizer-quick-guide dt { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
   .organizer-guide-icon {
@@ -1833,6 +1838,7 @@
   <dialog id="projectDialog">
 
     <form id="projectForm" class="modal">
+      <fieldset class="project-form-fields">
 
       <h2 id="projectDialogTitle">
         Bereich erstellen
@@ -1868,7 +1874,10 @@
         id="editProjectId"
       >
 
-      <div class="modal-actions">
+      <p id="projectDeleteStatus" role="status"></p>
+      <div class="modal-actions project-form-actions">
+
+        <button type="button" id="projectDeleteButton" class="danger-button" hidden>Bereich löschen</button>
 
         <button
           type="button"
@@ -1887,6 +1896,7 @@
 
       </div>
 
+      </fieldset>
     </form>
 
   </dialog>
@@ -3034,6 +3044,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
     }
 
     function openNewProject(name = "") {
+      projectDeleteButton.hidden = true;
+      projectDeleteStatus.textContent = "";
 
       showOrganizerStickers();
 
@@ -3078,6 +3090,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
         "projectDialogTitle"
       ).textContent = "Bereich bearbeiten";
 
+      projectDeleteButton.hidden = false;
+      projectDeleteStatus.textContent = "";
       showOrganizerStickers(project.id);
 
       document.getElementById(
@@ -3099,6 +3113,59 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }, 50);
     }
 
+
+    const projectDeleteButton = document.getElementById("projectDeleteButton");
+    const projectDeleteStatus = document.getElementById("projectDeleteStatus");
+    const projectFormFields = document.querySelector("#projectForm > fieldset");
+    const projectDialog = document.getElementById("projectDialog");
+
+    projectDialog.addEventListener("cancel", event => {
+      if (projectFormFields.disabled) event.preventDefault();
+    });
+
+    projectDeleteButton.addEventListener("click", async () => {
+      const id = document.getElementById("editProjectId").value;
+      const project = projects.find(item => String(item.id) === id);
+      if (!project || !currentUser || projectFormFields.disabled) return;
+
+      const moveLinksMessage = "Dieser Bereich enthält noch Links. Verschiebe sie zuerst über den Stift bei jedem Link in einen anderen Bereich.";
+      if (project.chats?.length) {
+        projectDeleteStatus.textContent = moveLinksMessage;
+        return;
+      }
+      if (!window.confirm("Bereich „" + project.name + "“ löschen?")) return;
+
+      const accountId = currentUser.id;
+      projectFormFields.disabled = true;
+      projectDeleteStatus.textContent = "Bereich wird gelöscht …";
+      try {
+        const links = await supabaseClient.from("Chats")
+          .select("id", { head: true, count: "exact" })
+          .eq("project_id", id);
+        if (links.error || links.count === null) throw links.error || new Error("Linkprüfung fehlgeschlagen");
+        if (links.count > 0) {
+          projectDeleteStatus.textContent = moveLinksMessage;
+          return;
+        }
+        if (currentUser?.id !== accountId) return;
+
+        const result = await supabaseClient.from("Projects")
+          .delete().eq("id", id).eq("user_id", accountId).select("id").single();
+        if (result.error) throw result.error;
+
+        projectDialog.close();
+        if (currentUser?.id === accountId) {
+          projects = projects.filter(item => String(item.id) !== id);
+          render();
+          showOrganizerNotice("✓ Bereich gelöscht");
+        }
+      } catch (error) {
+        console.error(error);
+        projectDeleteStatus.textContent = "Der Bereich konnte nicht gelöscht werden. Lade den Organizer neu und versuche es erneut.";
+      } finally {
+        projectFormFields.disabled = false;
+      }
+    });
 
     async function saveProject() {
 
@@ -3731,7 +3798,13 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
           event.preventDefault();
 
-          await saveProject();
+          if (projectFormFields.disabled) return;
+          projectFormFields.disabled = true;
+          try {
+            await saveProject();
+          } finally {
+            projectFormFields.disabled = false;
+          }
         }
       );
 
