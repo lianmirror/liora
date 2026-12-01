@@ -636,6 +636,8 @@
   .organizer-sort-help { margin-top: .8rem; }
   #organizerSortSuggestions { list-style: none; padding: 0; }
   #organizerSortSuggestions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; border-top: 1px solid var(--line); padding: .65rem 0; }
+  .organizer-sort-preview { display: flex; align-items: center; gap: .65rem; flex: 1 1 190px; min-width: 0; }
+  .organizer-sort-preview .organizer-sticker { flex: 0 0 2rem; color: var(--sort-ink); background: var(--sort-tint); }
   #organizerSortSuggestions small { display: block; color: var(--muted); }
 
   #organizerTrashList { list-style: none; padding: 0; }
@@ -2144,12 +2146,12 @@
       return '<span aria-hidden="true" class="organizer-sticker" data-sticker="' + sticker + '" title="' + label + '">' + image + '</span>';
     }
 
-    function showOrganizerStickers(projectId) {
-      const color = readAgendaColor(projectId);
+    function showOrganizerStickers(projectId, preset) {
+      const color = preset?.color ?? readAgendaColor(projectId);
       document.getElementById("organizerColorChoices").innerHTML = Object.entries(agendaColors).map(([value, [label, ink]]) =>
         `<label title="${label}"><input type="radio" name="agendaColor" aria-label="${label}" value="${value}"${color === value ? " checked" : ""}><span class="organizer-color-swatch" style="--swatch:${ink}" aria-hidden="true"></span></label>`
       ).join("");
-      const current = readOrganizerSticker(projectId);
+      const current = preset?.sticker ?? readOrganizerSticker(projectId);
       document.getElementById("organizerStickerChoices").innerHTML = Object.entries(organizerStickerOptions).map(([sticker, [label]]) =>
         '<label><input type="radio" name="organizerSticker" aria-label="' + label + '" value="' + sticker + '"' + (current === sticker ? ' checked' : '') + '>' + organizerStickerMarkup(sticker) + '</label>'
       ).join("");
@@ -3124,11 +3126,11 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
     }
 
-    function openNewProject(name = "") {
+    function openNewProject(name = "", preset) {
       projectDeleteButton.hidden = true;
       projectDeleteStatus.textContent = "";
 
-      showOrganizerStickers();
+      showOrganizerStickers(undefined, preset);
 
       document.getElementById(
         "projectDialogTitle"
@@ -3923,33 +3925,33 @@ supabaseClient.auth.onAuthStateChange((event) => {
     const sortTopic = document.getElementById("organizerSortTopic");
     const sortSuggestions = {
       content: [
-        ["Reel-Ideen", "Hooks, Sounds und Clips, die du ausprobieren willst."],
-        ["Inspiration", "Looks, Farbpaletten und Ideen fürs nächste Moodboard."],
-        ["Content in Arbeit", "Links zu Entwürfen, an denen du gerade sitzt."]
+        ["Reel-Ideen", "Hooks, Sounds und Clips, die du ausprobieren willst.", "video", "lavender"],
+        ["Inspiration", "Looks, Farbpaletten und Ideen fürs nächste Moodboard.", "palette", "rose"],
+        ["Content in Arbeit", "Links zu Entwürfen, an denen du gerade sitzt.", "notes", "mint"]
       ],
       work: [
-        ["Kundenprojekte", "Briefings, Freigaben und Projektlinks an einem Ort."],
-        ["Vorlagen & Tools", "Alles, was du bei mehreren Projekten wieder brauchst."],
-        ["Als Nächstes", "Links zu Aufgaben, die gerade auf dich warten."]
+        ["Kundenprojekte", "Briefings, Freigaben und Projektlinks an einem Ort.", "folder", "bordeaux"],
+        ["Vorlagen & Tools", "Alles, was du bei mehreren Projekten wieder brauchst.", "laptop", "lavender"],
+        ["Als Nächstes", "Links zu Aufgaben, die gerade auf dich warten.", "calendar", "gold"]
       ],
       family: [
-        ["Familienalltag", "Links zu Schulinfos, Vereinsplänen und Ideen für gemeinsame Ausflüge."],
-        ["Festtage & Geburtstage", "Geschenkideen, Deko und Rezepte fürs nächste Familienfest."],
-        ["Rezepte & Wochenmenü", "Lieblingsrezepte und Ideen für die Frage: Was essen wir heute?"],
-        ["Einkaufslisten & Besorgungen", "Links zu deinen Einkaufslisten und zu Dingen, die du noch besorgen willst."],
-        ["Haushalt & Papierkram", "Links zu Anleitungen, Formularen und wichtigen Unterlagen."]
+        ["Familienalltag", "Links zu Schulinfos, Vereinsplänen und Ideen für gemeinsame Ausflüge.", "home", "mint"],
+        ["Festtage & Geburtstage", "Geschenkideen, Deko und Rezepte fürs nächste Familienfest.", "sparkle", "rose"],
+        ["Rezepte & Wochenmenü", "Lieblingsrezepte und Ideen für die Frage: Was essen wir heute?", "book", "gold"],
+        ["Einkaufslisten & Besorgungen", "Links zu deinen Einkaufslisten und zu Dingen, die du noch besorgen willst.", "shopping", "mint"],
+        ["Haushalt & Papierkram", "Links zu Anleitungen, Formularen und wichtigen Unterlagen.", "notes", "lavender"]
       ],
       life: [
-        ["Reiseideen", "Unterkünfte, Routen und die guten Tipps von Freundinnen."],
-        ["Rezepte", "Vom schnellen Abendessen bis zum Kuchen fürs Wochenende."],
-        ["Will ich ausprobieren", "Kurse, Hobbys und Ideen fürs nächste freie Wochenende."]
+        ["Reiseideen", "Unterkünfte, Routen und die guten Tipps von Freundinnen.", "travel", "mint"],
+        ["Rezepte", "Vom schnellen Abendessen bis zum Kuchen fürs Wochenende.", "book", "gold"],
+        ["Will ich ausprobieren", "Kurse, Hobbys und Ideen fürs nächste freie Wochenende.", "idea", "rose"]
       ]
     };
 
     function showSortSuggestions() {
       const list = document.getElementById("organizerSortSuggestions");
       list.replaceChildren();
-      for (const [name, hint] of sortSuggestions[sortTopic.value]) {
+      for (const [name, hint, sticker, color] of sortSuggestions[sortTopic.value]) {
         const row = document.createElement("li");
         const description = document.createElement("div");
         const title = document.createElement("strong");
@@ -3957,6 +3959,14 @@ supabaseClient.auth.onAuthStateChange((event) => {
         const detail = document.createElement("small");
         detail.textContent = hint;
         description.append(title, detail);
+        const preview = document.createElement("div");
+        preview.className = "organizer-sort-preview";
+        const [colorLabel, ink, tint] = agendaColors[color];
+        preview.style.setProperty("--sort-ink", ink);
+        preview.style.setProperty("--sort-tint", tint);
+        preview.insertAdjacentHTML("beforeend", organizerStickerMarkup(sticker));
+        preview.firstElementChild.setAttribute("title", organizerStickerOptions[sticker][0] + " · " + colorLabel);
+        preview.append(description);
         const button = document.createElement("button");
         button.type = "button";
         button.className = "secondary";
@@ -3965,9 +3975,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
         button.setAttribute("aria-label", name + (button.disabled ? " ist schon vorhanden" : " übernehmen"));
         button.addEventListener("click", () => {
           sortDialog.close();
-          openNewProject(name);
+          openNewProject(name, { sticker, color });
         });
-        row.append(description, button);
+        row.append(preview, button);
         list.append(row);
       }
     }
