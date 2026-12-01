@@ -633,6 +633,11 @@
     padding: .5rem 0;
   }
 
+  .organizer-sort-help { margin-top: .8rem; }
+  #organizerSortSuggestions { list-style: none; padding: 0; }
+  #organizerSortSuggestions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; border-top: 1px solid var(--line); padding: .65rem 0; }
+  #organizerSortSuggestions small { display: block; color: var(--muted); }
+
   #organizerTrashList { list-style: none; padding: 0; }
   #organizerTrashList li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; justify-content: space-between; padding: .65rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   #organizerTrashStatus:empty { display: none; }
@@ -1753,6 +1758,8 @@
     </div>
 
 
+    <button type="button" class="secondary organizer-sort-help" id="organizerSortHelp">🐱 Hilfe beim Sortieren</button>
+
     <div class="search-area">
 
       <input
@@ -1825,6 +1832,23 @@
   <!-- =========================
        BEREICH
   ========================== -->
+
+  <dialog id="organizerSortDialog" aria-labelledby="organizerSortTitle">
+    <div class="modal">
+      <h2 id="organizerSortTitle">Frag die Kartei-Katze 🐱</h2>
+      <p class="modal-description">Was möchtest du sortieren? Ich hab ein paar Ordnerideen. Draufsetzen zählt übrigens auch als Sortieren.</p>
+      <label for="organizerSortTopic">Was möchtest du ablegen?</label>
+      <select id="organizerSortTopic">
+        <option value="content">Content und kreative Ideen</option>
+        <option value="work">Kunden und Projekte</option>
+        <option value="life">Reisen und Alltag</option>
+      </select>
+      <ul id="organizerSortSuggestions" aria-live="polite"></ul>
+      <form class="modal-actions" method="dialog">
+        <button class="secondary">Schließen</button>
+      </form>
+    </div>
+  </dialog>
 
   <dialog id="organizerGuide" aria-labelledby="organizerGuideTitle">
     <div class="modal organizer-quick-guide">
@@ -3893,6 +3917,58 @@ supabaseClient.auth.onAuthStateChange((event) => {
     /* =========================
        START
     ========================= */
+
+    const sortDialog = document.getElementById("organizerSortDialog");
+    const sortTopic = document.getElementById("organizerSortTopic");
+    const sortSuggestions = {
+      content: [
+        ["Reel-Ideen", "Hooks, Sounds und Clips, die du ausprobieren willst."],
+        ["Inspiration", "Looks, Farbpaletten und Ideen fürs nächste Moodboard."],
+        ["Content in Arbeit", "Links zu Entwürfen, an denen du gerade sitzt."]
+      ],
+      work: [
+        ["Kundenprojekte", "Briefings, Freigaben und Projektlinks an einem Ort."],
+        ["Vorlagen & Tools", "Alles, was du bei mehreren Projekten wieder brauchst."],
+        ["Als Nächstes", "Links zu Aufgaben, die gerade auf dich warten."]
+      ],
+      life: [
+        ["Reiseideen", "Unterkünfte, Routen und die guten Tipps von Freundinnen."],
+        ["Rezepte", "Vom schnellen Abendessen bis zum Kuchen fürs Wochenende."],
+        ["Will ich ausprobieren", "Kurse, Hobbys und Ideen fürs nächste freie Wochenende."]
+      ]
+    };
+
+    function showSortSuggestions() {
+      const list = document.getElementById("organizerSortSuggestions");
+      list.replaceChildren();
+      for (const [name, hint] of sortSuggestions[sortTopic.value]) {
+        const row = document.createElement("li");
+        const description = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = name;
+        const detail = document.createElement("small");
+        detail.textContent = hint;
+        description.append(title, detail);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary";
+        button.disabled = projects.some(project => project.name.trim().toLowerCase() === name.toLowerCase());
+        button.textContent = button.disabled ? "Schon vorhanden" : "Übernehmen";
+        button.setAttribute("aria-label", name + (button.disabled ? " ist schon vorhanden" : " übernehmen"));
+        button.addEventListener("click", () => {
+          sortDialog.close();
+          openNewProject(name);
+        });
+        row.append(description, button);
+        list.append(row);
+      }
+    }
+
+    document.getElementById("organizerSortHelp").addEventListener("click", () => {
+      showSortSuggestions();
+      sortDialog.showModal();
+    });
+    sortTopic.addEventListener("change", showSortSuggestions);
 
     const organizerAccountMenu = document.getElementById("organizerAccountMenu");
     document.getElementById("organizerGuideButton").addEventListener("click", () => {
