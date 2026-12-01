@@ -1842,6 +1842,7 @@
         <option value="content">Content und kreative Ideen</option>
         <option value="work">Kunden und Projekte</option>
         <option value="life">Reisen und Alltag</option>
+        <option value="family">Familie und Haushalt</option>
       </select>
       <ul id="organizerSortSuggestions" aria-live="polite"></ul>
       <form class="modal-actions" method="dialog">
@@ -3930,6 +3931,13 @@ supabaseClient.auth.onAuthStateChange((event) => {
         ["Kundenprojekte", "Briefings, Freigaben und Projektlinks an einem Ort."],
         ["Vorlagen & Tools", "Alles, was du bei mehreren Projekten wieder brauchst."],
         ["Als Nächstes", "Links zu Aufgaben, die gerade auf dich warten."]
+      ],
+      family: [
+        ["Familienalltag", "Links zu Schulinfos, Vereinsplänen und Ideen für gemeinsame Ausflüge."],
+        ["Festtage & Geburtstage", "Geschenkideen, Deko und Rezepte fürs nächste Familienfest."],
+        ["Rezepte & Wochenmenü", "Lieblingsrezepte und Ideen für die Frage: Was essen wir heute?"],
+        ["Einkaufslisten & Besorgungen", "Links zu deinen Einkaufslisten und zu Dingen, die du noch besorgen willst."],
+        ["Haushalt & Papierkram", "Links zu Anleitungen, Formularen und wichtigen Unterlagen."]
       ],
       life: [
         ["Reiseideen", "Unterkünfte, Routen und die guten Tipps von Freundinnen."],
