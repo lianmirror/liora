@@ -633,6 +633,10 @@
     padding: .5rem 0;
   }
 
+  #organizerTrashList { list-style: none; padding: 0; }
+  #organizerTrashList li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; justify-content: space-between; padding: .65rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  #organizerTrashStatus:empty { display: none; }
+
   .project-form-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
   .project-form-actions { flex-wrap: wrap; }
   #projectDeleteStatus:empty { display: none; }
@@ -1799,6 +1803,13 @@
     </details>
     <p class="organizer-save-status" id="organizerSaveStatus" role="status"></p>
 
+    <details class="organizer-install" id="organizerTrash">
+      <summary>Gelöschte Ordner</summary>
+      <p>Ordner bleiben mit ihren Links sieben Tage hier. Danach werden sie automatisch endgültig gelöscht.</p>
+      <p id="organizerTrashStatus" role="status"></p>
+      <ul id="organizerTrashList"></ul>
+    </details>
+
     <footer class="notice organizer-footer">
       <p>Liora Organizer speichert deine selbst angelegten Bereiche und die von dir hinterlegten Chat-Verweise. Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.</p>
       <nav class="organizer-legal-links" aria-label="Rechtliche Informationen">
@@ -1877,7 +1888,7 @@
       <p id="projectDeleteStatus" role="status"></p>
       <div class="modal-actions project-form-actions">
 
-        <button type="button" id="projectDeleteButton" class="danger-button" hidden>Bereich löschen</button>
+        <button type="button" id="projectDeleteButton" class="danger-button" hidden>In den Papierkorb</button>
 
         <button
           type="button"
@@ -2395,6 +2406,8 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       currentUser = null;
       projects = [];
+      renderOrganizerTrash([]);
+      document.getElementById("organizerTrash").open = false;
 
       document
         .getElementById("memberApp")
@@ -2556,8 +2569,9 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
 
 
+      renderOrganizerTrash((projectRows || []).filter(project => project.trashed_at));
       projects =
-        (projectRows || []).map(project => ({
+        (projectRows || []).filter(project => !project.trashed_at).map(project => ({
           ...project,
 
           chats:
@@ -2575,6 +2589,48 @@ supabaseClient.auth.onAuthStateChange((event) => {
     /* =========================
        TEXT SICHER ANZEIGEN
     ========================= */
+
+    function renderOrganizerTrash(items) {
+      const list = document.getElementById("organizerTrashList");
+      const status = document.getElementById("organizerTrashStatus");
+      list.replaceChildren();
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const restorable = items.filter(item => Date.parse(item.trashed_at) > cutoff);
+      status.textContent = restorable.length ? "" : "Der Papierkorb ist leer.";
+      for (const project of restorable) {
+        const row = document.createElement("li");
+        const name = document.createElement("span");
+        name.textContent = project.name;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "secondary";
+        button.textContent = "Wiederherstellen";
+        button.setAttribute("aria-label", project.name + " wiederherstellen");
+        button.addEventListener("click", async () => {
+          const accountId = currentUser?.id;
+          if (!accountId) return;
+          button.disabled = true;
+          status.textContent = "";
+          try {
+            const { data, error } = await supabaseClient.rpc("organizer_set_project_trash", {
+              project_key: String(project.id), move_to_trash: false
+            });
+            if (currentUser?.id !== accountId) return;
+            if (error) throw error;
+            if (data) showOrganizerNotice("✓ Bereich wiederhergestellt");
+            await loadData();
+            if (!data) status.textContent = "Dieser Ordner ist nicht mehr im Papierkorb.";
+          } catch (error) {
+            console.error(error);
+            status.textContent = "Der Ordner konnte nicht wiederhergestellt werden. Versuche es erneut.";
+          } finally {
+            button.disabled = false;
+          }
+        });
+        row.append(name, button);
+        list.append(row);
+      }
+    }
 
     function escapeHtml(text) {
 
@@ -3128,36 +3184,23 @@ supabaseClient.auth.onAuthStateChange((event) => {
       const project = projects.find(item => String(item.id) === id);
       if (!project || !currentUser || projectFormFields.disabled) return;
 
-      const moveLinksMessage = "Dieser Bereich enthält noch Links. Verschiebe sie zuerst über den Stift bei jedem Link in einen anderen Bereich.";
-      if (project.chats?.length) {
-        projectDeleteStatus.textContent = moveLinksMessage;
-        return;
-      }
-      if (!window.confirm("Bereich „" + project.name + "“ löschen?")) return;
+      if (!window.confirm("Bereich „" + project.name + "“ samt Links in den Papierkorb verschieben?")) return;
 
       const accountId = currentUser.id;
       projectFormFields.disabled = true;
-      projectDeleteStatus.textContent = "Bereich wird gelöscht …";
+      projectDeleteStatus.textContent = "Bereich wird verschoben …";
       try {
-        const links = await supabaseClient.from("Chats")
-          .select("id", { head: true, count: "exact" })
-          .eq("project_id", id);
-        if (links.error || links.count === null) throw links.error || new Error("Linkprüfung fehlgeschlagen");
-        if (links.count > 0) {
-          projectDeleteStatus.textContent = moveLinksMessage;
-          return;
-        }
-        if (currentUser?.id !== accountId) return;
-
-        const result = await supabaseClient.from("Projects")
-          .delete().eq("id", id).eq("user_id", accountId).select("id").single();
-        if (result.error) throw result.error;
+        const { data, error } = await supabaseClient.rpc("organizer_set_project_trash", {
+          project_key: id, move_to_trash: true
+        });
+        if (error || !data) throw error || new Error("Bereich nicht verfügbar");
 
         projectDialog.close();
         if (currentUser?.id === accountId) {
           projects = projects.filter(item => String(item.id) !== id);
           render();
-          showOrganizerNotice("✓ Bereich gelöscht");
+          showOrganizerNotice("✓ Bereich im Papierkorb");
+          await loadData();
         }
       } catch (error) {
         console.error(error);
