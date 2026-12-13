@@ -1572,7 +1572,7 @@
 
       <p class="login-text">
         Melde dich an, um deine persönlichen Bereiche
-        und gespeicherten Chat-Links zu öffnen.
+        und gespeicherten Links zu öffnen.
       </p>
 
       <form id="loginForm">
@@ -1830,7 +1830,7 @@
     </details>
 
     <footer class="notice organizer-footer">
-      <p>Liora Organizer speichert deine selbst angelegten Bereiche und die von dir hinterlegten Chat-Verweise. Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.</p>
+      <p>Liora Organizer speichert deine selbst angelegten Bereiche und die von dir hinterlegten Links. Verlinkte Inhalte bleiben an ihrem ursprünglichen Ort.</p>
       <nav class="organizer-legal-links" aria-label="Rechtliche Informationen">
         <a href="https://nyraimpressum.netlify.app">Impressum</a>
         <a href="https://nyradatenschutz.netlify.app">Datenschutz</a>
@@ -1959,12 +1959,11 @@
     <form id="chatForm" class="modal">
 
       <h2 id="chatDialogTitle">
-        Chat speichern
+        Link speichern
       </h2>
 
       <p class="modal-description">
-        Hinterlege den Link zu einem Chat,
-        den du später schnell wiederfinden möchtest.
+        Füge deinen Link ein, damit du ihn später schnell wiederfindest.
       </p>
 
       <label for="chatTitle">
@@ -1979,7 +1978,7 @@
       >
 
       <label for="chatUrl">
-        Chat-Link
+        Dein Link
       </label>
 
       <input
@@ -2038,7 +2037,7 @@
           class="primary"
           id="chatSaveButton"
         >
-          Chat speichern
+          Link speichern
         </button>
 
       </div>
@@ -2061,7 +2060,7 @@
       <div class="warning">
 
         <strong>
-          Dein eigentlicher Chat wird nicht gelöscht.
+          Der verlinkte Inhalt bleibt unverändert.
         </strong>
 
         Es wird nur der gespeicherte Link aus
@@ -2621,7 +2620,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
         container.innerHTML = `
           <div class="empty">
-            Deine Chats konnten nicht geladen werden.
+            Deine Links konnten nicht geladen werden.
             Bitte lade die Seite neu.
           </div>
         `;
@@ -3422,11 +3421,11 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       document.getElementById(
         "chatDialogTitle"
-      ).textContent = "Chat speichern";
+      ).textContent = "Link speichern";
 
       document.getElementById(
         "chatSaveButton"
-      ).textContent = "Chat speichern";
+      ).textContent = "Link speichern";
 
       document.getElementById(
         "chatTitle"
@@ -3503,7 +3502,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
       document.getElementById(
         "chatDialogTitle"
-      ).textContent = "Chat bearbeiten";
+      ).textContent = "Link bearbeiten";
 
       document.getElementById(
         "chatSaveButton"
@@ -3659,7 +3658,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
         console.error(error);
 
         alert(
-          "Der Chat konnte nicht gespeichert werden."
+          "Der Link konnte nicht gespeichert werden."
         );
 
         return;
