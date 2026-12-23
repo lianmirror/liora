@@ -2310,7 +2310,7 @@ async function forgotPassword() {
   errorBox.style.display = "none";
 
   const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: "https://lianmirror.github.io/liora/"
+    redirectTo: "https://organizer.lioraapps.ch/"
   });
 
   if (error) {
@@ -2384,7 +2384,7 @@ document
   email,
   password,
   options: {
-    emailRedirectTo: "https://lianmirror.github.io/liora/"
+    emailRedirectTo: "https://organizer.lioraapps.ch/"
   }
 });
 
